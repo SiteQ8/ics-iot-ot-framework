@@ -1,0 +1,33 @@
+# ICS/OT Hardening Framework — Python Dependencies
+# Author: Ali AlEnezi (@SiteQ8)
+
+# Core
+ipaddress>=1.0.23
+requests>=2.28.0
+
+# Modbus support
+pymodbus>=3.0.0
+
+# OPC-UA support
+opcua>=0.98.13
+
+# Network scanning
+scapy>=2.5.0
+
+# Reporting
+jinja2>=3.1.0
+pandas>=1.5.0
+openpyxl>=3.1.0
+tabulate>=0.9.0
+
+# Crypto / TLS verification
+cryptography>=40.0.0
+pyopenssl>=23.0.0
+
+# YAML support
+pyyaml>=6.0
+
+# CLI
+colorama>=0.4.6
+rich>=13.0.0
+click>=8.1.0

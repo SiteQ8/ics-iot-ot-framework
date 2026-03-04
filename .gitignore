@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+venv/
+env/
+.env
+.venv
+
+# Scan output files (contain sensitive data)
+*.json
+*.csv
+*.xml
+!examples/*.json
+scan_results/
+reports/output/
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Secrets
+*.pem
+*.key
+*.crt
+*.p12
+credentials.yaml
+secrets.yaml
+config.local.yaml
