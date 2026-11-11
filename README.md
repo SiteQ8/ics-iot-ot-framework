@@ -1,4 +1,4 @@
-# 🛡️ ICS/IoT/OT Hardening Framework
+# ICS/IoT/OT Hardening Framework
 
 <div align="center">
 
@@ -8,15 +8,15 @@
 ![ICS](https://img.shields.io/badge/ICS-Hardening-orange.svg)
 ![OT](https://img.shields.io/badge/OT-Security-red.svg)
 
-**A comprehensive security hardening framework for Industrial Control Systems (ICS), Internet of Things (IoT), and Operational Technology (OT) environments.**
+**A security hardening framework for Industrial Control Systems (ICS), Internet of Things (IoT), and Operational Technology (OT) environments.**
 
-*Developed by [Ali AlEnezi](mailto:Site@hotmail.com) — [@SiteQ8](https://github.com/SiteQ8)*
+*Developed by [Ali AlEnezi](mailto:Site@hotmail.com), [@SiteQ8](https://github.com/SiteQ8)*
 
 </div>
 
 ---
 
-## 📌 Overview
+## Overview
 
 The **ICS/IoT/OT Hardening Framework** provides structured security controls, step-by-step implementation guides, automation tools, and audit checklists to protect operational technology environments from cyber threats.
 
@@ -30,7 +30,7 @@ This framework aligns with internationally recognized standards including:
 
 ---
 
-## 🏗️ Framework Structure
+## Framework Structure
 
 ```
 ics-iot-ot-framework/
@@ -71,7 +71,7 @@ ics-iot-ot-framework/
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Prerequisites
 - Python 3.8+
@@ -102,7 +102,7 @@ python inventory.py --network <NETWORK_CIDR> --output report.json
 
 ---
 
-## 🔐 Security Controls
+## Security Controls
 
 | Domain | Controls | Coverage |
 |--------|----------|----------|
@@ -117,7 +117,7 @@ python inventory.py --network <NETWORK_CIDR> --output report.json
 
 ---
 
-## 📋 Supported Technologies
+## Supported Technologies
 
 ### ICS/SCADA
 - Siemens SIMATIC S7 Series
@@ -144,7 +144,7 @@ python inventory.py --network <NETWORK_CIDR> --output report.json
 
 ---
 
-## 🗺️ Threat Coverage (MITRE ATT&CK for ICS)
+## Threat Coverage (MITRE ATT&CK for ICS)
 
 | Tactic | Techniques Covered |
 |--------|--------------------|
@@ -160,7 +160,7 @@ python inventory.py --network <NETWORK_CIDR> --output report.json
 
 ---
 
-## 📖 Documentation
+## Documentation
 
 - [Getting Started Guide](docs/getting-started.md)
 - [Framework Architecture](docs/architecture.md)
@@ -168,7 +168,7 @@ python inventory.py --network <NETWORK_CIDR> --output report.json
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
 Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting pull requests.
 
@@ -180,26 +180,20 @@ Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before
 
 ---
 
-## ⚠️ Disclaimer
+## Disclaimer
 
 This framework is intended for **authorized use only**. Always obtain proper authorization before performing any security assessments. The authors are not responsible for misuse or damages caused by using this framework.
 
 ---
 
-## 📄 License
+## License
 
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License, see the [LICENSE](LICENSE) file for details.
 
 ---
 
-## 📬 Contact
+## Contact
 
 **Ali AlEnezi**
 - GitHub: [@SiteQ8](https://github.com/SiteQ8)
 - Email: [Site@hotmail.com](mailto:Site@hotmail.com)
-
----
-
-<div align="center">
-⭐ If this framework helped secure your OT environment, please give it a star!
-</div>
