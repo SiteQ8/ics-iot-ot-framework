@@ -67,11 +67,11 @@ They check the two tools without opening a connection, and that every link betwe
 
 ics-iot-ot-framework is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When somebody who tried a control in a plant reports that it did not survive the night shift, its wording is changed here first, and then in the book. It adds:
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When somebody who tried a control in a plant reports that it did not survive the night shift, its wording is changed, here and in the book. It adds:
 
 - A checklist of 64 lines to walk a plant with its operator, each line pointing to the control that explains it (chapter 14, Critical Infrastructure and Operational Technology)
 - A SCADA server hardened from the first command to the signature of operations, with the way back if something stops (chapter 14, Critical Infrastructure and Operational Technology)
-- The first three alarms for a control network, written for Splunk, and who answers each (chapter 19, Security Operations, Threat Intelligence and Incident Response)
+- The first three alerts for a control network, written for Splunk, and who answers each (chapter 19, Security Operations, Threat Intelligence and Incident Response)
 
 <br clear="both">
 
@@ -81,17 +81,17 @@ Its information is used to update his textbook, [Cybersecurity in the Gulf](http
 
 <a href="https://gulfcyber.3li.info/"><img src="about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-عشرون ضابطا وقائمة فحص من 64 سطرا ودليل مطبق خطوة بخطوة لتحصين خادم SCADA، كتبت لينقلها من يؤمن المصنع إلى معياره الداخلي، ومعها أداتان صغيرتان بلغة بايثون تعينان على ملء القائمة.
+عشرون ضابطا وقائمة فحص من 64 سطرا ودليل عملي خطوة بخطوة لتحصين خادم SCADA، كتبت لينقلها من يؤمن المصنع إلى معياره الداخلي، وتعينه على ملء القائمة أداتان صغيرتان بلغة بايثون.
 
 أعدها [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
 
 تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
 
-حين يقول من طبق ضابطا في مصنعه إنه لم ينجح في المناوبة الليلية، تعدل صيغته هنا أولا ثم يعدل ما كتب عنه في الكتاب.
+إذا قال من طبق ضابطا في مصنعه إنه لم ينجح في المناوبة الليلية عدلت صيغته هنا وفي الكتاب.
 
-- تحصين خادم SCADA من أول أمر إلى توقيع المشغل، ومعه طريق الرجوع إذا توقف شيء (الفصل 8، أمن الأنظمة ونقاط النهاية)
+- تحصين خادم SCADA من أول أمر إلى توقيع المشغل، مع طريق الرجوع إذا توقف شيء (الفصل 8، أمن الأنظمة ونقاط النهاية)
 - قائمة من 64 سطرا يمشي بها القارئ في المصنع مع مشغله، وكل سطر يحيل إلى الضابط الذي يشرحه (الفصل 12، أمن الأنظمة الصناعية وإنترنت الأشياء)
-- أول ثلاثة إنذارات في شبكة المصنع مكتوبة لنظام Splunk، ومن يرد على كل منها (الفصل 14، مراقبة الأمن والعمليات الأمنية)
+- أول ثلاثة تنبيهات في شبكة المصنع مكتوبة لنظام Splunk، ومن يرد على كل منها (الفصل 14، مراقبة الأمن والعمليات الأمنية)
 
 <br clear="both">
 

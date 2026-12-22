@@ -61,12 +61,12 @@ A port that is open for reading is open for writing too, unless the firewall loo
 
 | Protocol | Port | What to allow or stop |
 | --- | --- | --- |
-| Modbus TCP | TCP 502 | Function codes. 5, 6, 15, 16, 22 and 23 write. |
+| Modbus TCP | TCP 502 | Function codes. 5, 6, 15, 16, 21, 22 and 23 write. |
 | DNP3 | TCP 20000 | Operate and direct operate |
-| IEC 60870-5-104 | TCP 2404 | Types 45 to 64 are commands |
+| IEC 60870-5-104 | TCP 2404 | Types 45 to 51 and 58 to 64 are commands, and 105 resets the station |
 | S7 | TCP 102 | Program download, and stop |
 | EtherNet/IP | TCP 44818, UDP 2222 | CIP services that change a tag or a program |
-| OPC UA | TCP 4840 | Encrypted from end to end, so the server itself has to decide |
+| OPC UA | TCP 4840 | Where it is encrypted the firewall sees nothing, so the server itself has to decide |
 | BACnet | UDP 47808 | Write property |
 | PROFINET | No IP port for real time data | It stays inside its zone |
 

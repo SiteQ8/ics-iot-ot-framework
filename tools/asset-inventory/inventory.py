@@ -28,7 +28,7 @@ PORTS = {
     2404: ("IEC 60870-5-104", "never"),
     2455: ("WAGO or CODESYS", "seldom"),
     4840: ("OPC UA", "depends on its settings"),
-    4843: ("OPC UA over HTTPS", "depends on its settings"),
+    4843: ("OPC UA over TLS", "depends on its settings"),
     5007: ("MELSEC", "seldom"),
     9600: ("FINS", "never"),
     18245: ("GE SRTP", "seldom"),

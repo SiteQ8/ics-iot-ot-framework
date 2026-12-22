@@ -31,7 +31,7 @@ index=ot_network sourcetype=discovery
 | where isnull(owner)
 ```
 
-A program download outside working hours. In the Gulf the week runs from Sunday to Thursday:
+A program download outside working hours. In most of the Gulf the week runs from Sunday to Thursday. In the United Arab Emirates it runs from Monday to midday on Friday, so change the two days there:
 
 ```spl
 index=ot_logs sourcetype=plc_audit action=download
@@ -42,7 +42,7 @@ index=ot_logs sourcetype=plc_audit action=download
 Many more Modbus writes than usual from one address:
 
 ```spl
-index=ot_network sourcetype=modbus function_code IN (5, 6, 15, 16, 22, 23)
+index=ot_network sourcetype=modbus function_code IN (5, 6, 15, 16, 21, 22, 23)
 | bin _time span=5m
 | stats count BY _time, src_ip, dest_ip
 | eventstats avg(count) AS usual, stdev(count) AS spread BY src_ip, dest_ip

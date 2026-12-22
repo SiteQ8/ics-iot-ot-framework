@@ -7,7 +7,7 @@
 - `inventory.py` tries one port at a time with a pause, where it used to try twenty devices at once. It takes at most 256 addresses, and needs no other packages.
 - Its list says whether each protocol asks who is calling. The risk levels it had before were wrong for Siemens controllers, which came out as low.
 - The controls, the checklist and the guide are written again in plain words. The checklist keeps its numbers, and each line points to its control.
-- Corrected: the levels of the Purdue model, the function codes that write in Modbus, the services in the Windows script, the SQL Server commands, and the first alarms, which used commands that Splunk does not have.
+- Corrected: the levels of the Purdue model, the function codes that write in Modbus, the types that are commands in IEC 60870-5-104, the name of port 4843, the services in the Windows script, the SQL Server commands, and the first alarms, which used commands that Splunk does not have.
 - The README no longer lists documents, technologies and coverage that were not here.
 
 ## 1.0.0, March 2026
