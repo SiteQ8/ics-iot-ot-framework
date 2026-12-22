@@ -1,273 +1,150 @@
-# SCADA System Hardening Guide
+# Hardening a SCADA server
 
-**Guide Type:** Implementation  
-**Version:** 1.0  
-**Author:** Ali AlEnezi (@SiteQ8)  
-**Applies To:** SCADA/DCS Servers, Historians, Communication Servers
+One server, from beginning to end: a Windows machine with the SCADA software, its SQL Server and an OPC UA server. It carries out the controls [DH-02](../controls/device-hardening.md), [AC-02](../controls/access-control.md) and [NS-02](../controls/network-security.md).
 
----
+Do it on a copy first. Then do it on the standby server, let that one take over for a week, and only then do the other. The commands run in PowerShell as an administrator, and the addresses in them are examples.
 
-## Overview
-
-This guide provides step-by-step hardening instructions for SCADA and Distributed Control System (DCS) environments. Follow the steps in order, maintaining a rollback plan at each stage.
-
-> ⚠️ **WARNING:** Always test in a staging environment before applying to production. Notify operations team before making any changes. Have rollback procedures ready.
-
----
-
-## Phase 1: Pre-Hardening Assessment
-
-### 1.1 Document Current State
-```bash
-# Windows SCADA Server — Capture baseline
-systeminfo > baseline_systeminfo.txt
-netstat -an > baseline_network_connections.txt
-tasklist /v > baseline_running_processes.txt
-sc query type= all > baseline_services.txt
-net user > baseline_local_accounts.txt
-net localgroup administrators > baseline_admins.txt
-wmic startup list full > baseline_startup.txt
-```
-
-### 1.2 Asset Documentation
-Before hardening, document:
-- [ ] Hostname, IP address, MAC address
-- [ ] OS version and patch level
-- [ ] Installed software (SCADA platform, version, license)
-- [ ] Active network connections and dependencies
-- [ ] Current user accounts and roles
-- [ ] Scheduled tasks and services
-- [ ] Backup schedule and location
-
----
-
-## Phase 2: Operating System Hardening
-
-### 2.1 Account Management
+## 1. Write down what is there
 
 ```powershell
-# Rename default administrator account
-Rename-LocalUser -Name "Administrator" -NewName "OT_SysAdmin"
+New-Item -ItemType Directory -Path C:\Before -Force | Out-Null
+Get-ComputerInfo                          | Out-File C:\Before\computer.txt
+Get-Service                               | Out-File C:\Before\services.txt
+Get-NetTCPConnection                      | Out-File C:\Before\connections.txt
+Get-LocalUser                             | Out-File C:\Before\users.txt
+Get-LocalGroupMember -Group Administrators | Out-File C:\Before\administrators.txt
+Get-CimInstance Win32_StartupCommand      | Out-File C:\Before\startup.txt
+Get-ScheduledTask                         | Out-File C:\Before\tasks.txt
+netsh advfirewall export C:\Before\firewall.wfw
+```
 
-# Set strong password policy
-net accounts /minpwlen:14 /maxpwage:90 /minpwage:1 /uniquepw:12 /lockoutthreshold:5
+Ask the vendor of the SCADA software for its list of services, ports and folders. Where that list and this page disagree, the list is right.
 
-# Disable Guest account
-Disable-LocalUser -Name "Guest"
+Then make an image of the machine and a backup of the project and the database, and restore both somewhere else. A backup that nobody has restored is a hope.
 
-# List and review all local accounts
+## 2. Accounts
+
+```powershell
+Disable-LocalUser -Name Guest
 Get-LocalUser | Select-Object Name, Enabled, LastLogon, PasswordLastSet
 ```
 
-### 2.2 Service Hardening
+- Give the SCADA service an account of its own that cannot sign in to a screen.
+- Let Windows LAPS change the password of the local administrator, or keep it in the vault.
+- Take out of the administrators group everybody who only watches.
+
+## 3. Services
 
 ```powershell
-# List all running services
-Get-Service | Where-Object {$_.Status -eq "Running"} | Sort-Object Name
-
-# Disable common unnecessary services for SCADA servers
-$DisableServices = @(
-    "WSearch",           # Windows Search
-    "XboxGipSvc",        # Xbox accessories
-    "lfsvc",             # Geolocation
-    "MapsBroker",        # Downloaded Maps Manager
-    "SharedAccess",      # Internet Connection Sharing
-    "upnphost",          # UPnP Device Host
-    "SSDPSRV",           # SSDP Discovery
-    "RemoteRegistry"     # Remote Registry
-)
-
-foreach ($svc in $DisableServices) {
-    try {
-        Stop-Service -Name $svc -Force -ErrorAction Stop
-        Set-Service -Name $svc -StartupType Disabled
-        Write-Host "[DISABLED] $svc" -ForegroundColor Green
-    } catch {
-        Write-Host "[SKIP] $svc not found or could not be stopped" -ForegroundColor Yellow
+$services = 'RemoteRegistry', 'SSDPSRV', 'upnphost', 'SharedAccess', 'MapsBroker', 'lfsvc', 'WSearch'
+foreach ($name in $services) {
+    if (Get-Service -Name $name -ErrorAction SilentlyContinue) {
+        Stop-Service -Name $name -Force
+        Set-Service -Name $name -StartupType Disabled
     }
 }
 ```
 
-### 2.3 Windows Firewall Configuration
+Start the server again, and let an operator work with it for a shift before you go on.
+
+## 4. Firewall
+
+What the server needs, and nothing more:
+
+| From | To | Port | |
+| --- | --- | --- | --- |
+| Operator screens | SCADA server | TCP 4840, or the port of the software | In |
+| Jump host | SCADA server | TCP 3389 | In |
+| SCADA server | Controllers | TCP 102, 502 or 44818, whichever they use | Out |
+| SCADA server | Historian | The port of the historian | Out |
+| SCADA server | Time and log servers | UDP 123, and the port of the log server | Out |
 
 ```powershell
-# Enable Windows Firewall for all profiles
-Set-NetFirewallProfile -Profile Domain,Public,Private -Enabled True -DefaultInboundAction Block -DefaultOutboundAction Allow
-
-# Allow OPC-UA
-New-NetFirewallRule -DisplayName "OPC-UA Inbound" -Direction Inbound -Protocol TCP -LocalPort 4840 -Action Allow -Profile Domain
-
-# Allow Modbus (only from authorized sources)
-New-NetFirewallRule -DisplayName "Modbus Inbound" -Direction Inbound -Protocol TCP -LocalPort 502 -RemoteAddress "10.0.1.0/24" -Action Allow -Profile Domain
-
-# Allow RDP only from jump server
-New-NetFirewallRule -DisplayName "RDP Jump Server Only" -Direction Inbound -Protocol TCP -LocalPort 3389 -RemoteAddress "10.0.100.10" -Action Allow -Profile Domain
-
-# Block all other inbound by default
-Set-NetFirewallProfile -Profile Domain -DefaultInboundAction Block
+New-NetFirewallRule -DisplayName 'OPC UA from the screens' -Direction Inbound -Protocol TCP -LocalPort 4840 -RemoteAddress 192.0.2.0/27 -Action Allow
+New-NetFirewallRule -DisplayName 'RDP from the jump host'  -Direction Inbound -Protocol TCP -LocalPort 3389 -RemoteAddress 198.51.100.10 -Action Allow
+Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True -DefaultInboundAction Block -LogAllowed True -LogBlocked True
 ```
 
----
+Leave the outgoing side open for a week and read the log, which is `C:\Windows\System32\LogFiles\Firewall\pfirewall.log`. Then write the outgoing rules from what you saw, and block the rest with `-DefaultOutboundAction Block`.
 
-## Phase 3: SCADA Application Hardening
+Windows comes with rules of its own that let things in. Read them with `Get-NetFirewallRule -Direction Inbound -Enabled True`, and turn off what you do not need.
 
-### 3.1 Historian Hardening
+## 5. SQL Server
 
 ```sql
--- SQL Server used by OSIsoft PI / Wonderware Historian
--- Disable unnecessary SQL Server features
-EXEC sp_configure 'Ole Automation Procedures', 0;
+-- functions that a SCADA database does not need
+EXEC sp_configure 'show advanced options', 1;
+RECONFIGURE;
 EXEC sp_configure 'xp_cmdshell', 0;
-EXEC sp_configure 'CLR enabled', 0;
+EXEC sp_configure 'Ole Automation Procedures', 0;
 EXEC sp_configure 'Ad Hoc Distributed Queries', 0;
 RECONFIGURE;
-
--- Create least-privilege historian read account
-CREATE LOGIN HistorianReader WITH PASSWORD = 'ComplexPassword!123';
-CREATE USER HistorianReader FOR LOGIN HistorianReader;
-GRANT SELECT ON SCHEMA::dbo TO HistorianReader;
--- NO INSERT, UPDATE, DELETE, EXECUTE rights
-
--- Enable SQL Server auditing
-CREATE SERVER AUDIT SCADA_Audit
-TO FILE (FILEPATH = 'C:\Audit\SCADA\', MAXSIZE = 100 MB);
-
-CREATE SERVER AUDIT SPECIFICATION SCADA_Audit_Spec
-FOR SERVER AUDIT SCADA_Audit
-ADD (FAILED_LOGIN_GROUP),
-ADD (SUCCESSFUL_LOGINS_GROUP),
-ADD (SERVER_OBJECT_CHANGE_GROUP);
-ALTER SERVER AUDIT SCADA_Audit WITH (STATE = ON);
 ```
 
-### 3.2 OPC Server Hardening
-
-```xml
-<!-- OPC-UA Server Config - Hardened -->
-<OpcUaServerConfig>
-  <!-- Disable anonymous access -->
-  <SecurityPolicies>
-    <Policy>
-      <SecurityMode>SignAndEncrypt</SecurityMode>
-      <SecurityPolicy>Basic256Sha256</SecurityPolicy>
-    </Policy>
-    <!-- Remove None/Basic128 policies -->
-  </SecurityPolicies>
-  
-  <!-- Certificate validation -->
-  <CertificateValidator>
-    <AutoAcceptUntrustedCertificates>false</AutoAcceptUntrustedCertificates>
-    <RejectSHA1SignedCertificates>true</RejectSHA1SignedCertificates>
-    <MinimumCertificateKeySize>2048</MinimumCertificateKeySize>
-  </CertificateValidator>
-  
-  <!-- Session limits -->
-  <MaxSessionCount>50</MaxSessionCount>
-  <MaxSessionTimeout>3600000</MaxSessionTimeout>
-  
-  <!-- Audit events -->
-  <AuditingEnabled>true</AuditingEnabled>
-</OpcUaServerConfig>
+```sql
+-- an account that can only read, for the reports of the offices
+CREATE LOGIN [PLANT\report-reader] FROM WINDOWS;
+USE Historian;   -- the name of your database
+CREATE USER [PLANT\report-reader] FOR LOGIN [PLANT\report-reader];
+ALTER ROLE db_datareader ADD MEMBER [PLANT\report-reader];
 ```
 
----
-
-## Phase 4: Network Hardening for SCADA
-
-### 4.1 Host-based Filtering (Windows Firewall Advanced)
-
-Create firewall rules to allow only necessary SCADA communication:
-
-```
-SCADA Server → Historian:    TCP/1433 (SQL)        ALLOW
-SCADA Server → PLCs:         TCP/102, TCP/502       ALLOW
-SCADA Server → HMIs:         TCP/4840 (OPC-UA)     ALLOW
-HMI → SCADA Server:          TCP/4840               ALLOW
-Jump Server → SCADA Server:  TCP/3389               ALLOW
-SCADA Server → Internet:     ANY                    DENY
-SCADA Server → Corp Network: ANY (except syslog)   DENY
+```sql
+-- who signed in, and who failed to. Make the folder first.
+USE master;
+CREATE SERVER AUDIT PlantAudit TO FILE (FILEPATH = 'D:\Audit\', MAXSIZE = 100 MB, MAX_ROLLOVER_FILES = 20);
+CREATE SERVER AUDIT SPECIFICATION PlantSignIns FOR SERVER AUDIT PlantAudit
+    ADD (FAILED_LOGIN_GROUP),
+    ADD (SUCCESSFUL_LOGIN_GROUP),
+    ADD (SERVER_PRINCIPAL_CHANGE_GROUP)
+    WITH (STATE = ON);
+ALTER SERVER AUDIT PlantAudit WITH (STATE = ON);
 ```
 
----
+Some SCADA products use `xp_cmdshell` or the CLR themselves. Ask the vendor before you turn either off.
 
-## Phase 5: Post-Hardening Verification
+## 6. OPC UA server
 
-### 5.1 Verification Checklist
+Each product has its own screen for this. Look for these settings:
 
-```
-[ ] All default passwords changed
-[ ] Unnecessary services disabled
-[ ] Firewall enabled and rules verified
-[ ] SCADA application communicating normally
-[ ] Historian data archiving normally
-[ ] All PLCs/RTUs still accessible from authorized HMIs
-[ ] Alarms and events displaying correctly
-[ ] Remote access tested from jump server (authorized users only)
-[ ] Antivirus/whitelisting operational
-[ ] Log forwarding to SIEM verified
-[ ] Backup completed and verified
-[ ] Operations team sign-off obtained
-```
+- The only endpoint left is `Basic256Sha256` or newer, with `SignAndEncrypt`. The endpoint `None` is gone.
+- Anonymous users are off.
+- A certificate that nobody accepted by hand is refused.
+- Certificates have keys of 2048 bits or more, and no SHA-1.
+- The number of sessions has a limit.
+- Auditing is on.
 
-### 5.2 Functional Test Script
+## 7. See that everything still works
 
-```python
-# scada_health_check.py
-import socket
-import requests
-from opcua import Client
-
-def test_opc_ua_connection(server_url, username, password):
-    """Test OPC-UA connectivity post-hardening"""
-    client = Client(server_url)
-    client.set_user(username)
-    client.set_password(password)
-    try:
-        client.connect()
-        print(f"[OK] OPC-UA connection to {server_url} successful")
-        client.disconnect()
-        return True
-    except Exception as e:
-        print(f"[FAIL] OPC-UA connection failed: {e}")
-        return False
-
-def test_modbus_port(host, port=502):
-    """Check if Modbus port is accessible"""
-    try:
-        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        sock.settimeout(3)
-        result = sock.connect_ex((host, port))
-        sock.close()
-        if result == 0:
-            print(f"[OK] Modbus port {port} open on {host}")
-        else:
-            print(f"[BLOCKED] Modbus port {port} closed on {host}")
-    except Exception as e:
-        print(f"[ERROR] {e}")
-
-if __name__ == "__main__":
-    # Test list
-    test_opc_ua_connection("opc.tcp://scada-server:4840", "opsclient", "SecureP@ss!")
-    test_modbus_port("10.0.1.10")  # Should be open from control zone
-    test_modbus_port("192.168.1.1")  # Should be BLOCKED from IT zone
+```powershell
+# from an operator screen: the first answers, the second does not
+Test-NetConnection -ComputerName 192.0.2.40 -Port 4840
+Test-NetConnection -ComputerName 192.0.2.40 -Port 3389
 ```
 
----
+With an operator at the screen:
 
-## Rollback Procedure
+- Every controller shows live values, and a set point can be changed.
+- An alarm shows, sounds and can be acknowledged.
+- The historian is still writing.
+- The standby server takes over, and gives back.
+- A session from the jump host works. One from the offices does not.
+- The logs arrive at the log server.
+- A backup runs through.
 
-If hardening causes operational issues:
+Operations signs that it works. Until then the change is not finished.
 
-1. **Immediate rollback:** Restore from pre-hardening snapshot (if virtualized)
-2. **Service rollback:** Re-enable specific service causing issues
-3. **Firewall rollback:** Run `netsh advfirewall reset` to restore defaults
-4. **Document:** Record what caused the issue and plan corrective action
-5. **Notify:** Inform operations team and security lead
+## If something stops working
 
----
+1. Put back the last thing you changed, and nothing else.
+2. For a service: `Set-Service -Name NAME -StartupType Automatic`, then `Start-Service -Name NAME`.
+3. For the firewall: `netsh advfirewall import C:\Before\firewall.wfw`. Do not use `reset`, because it also takes out the rules of the SCADA software.
+4. If that does not help, let the standby server take over and restore the image.
+5. Write down what it was, so that the next server is spared it.
 
 ## References
-- NIST SP 800-82 Rev.3 Chapter 6: Applying Security to ICS
-- IEC 62443-2-4: Security Requirements for IACS Service Providers
-- Siemens ProductCERT Security Advisories
-- Dragos Year in Review: ICS/OT Threat Landscape
+
+- NIST SP 800-82 Rev. 3, section 6, for each safeguard and what is different about it in a plant
+- IEC 62443-3-3, system security requirements
+- CIS Benchmarks for Windows Server and SQL Server
+- The security guide of your SCADA software

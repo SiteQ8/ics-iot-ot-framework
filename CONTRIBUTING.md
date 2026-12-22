@@ -1,48 +1,19 @@
-# Contributing to ICS/OT Hardening Framework
+# Contributing
 
-Thank you for your interest in contributing! This project depends on community expertise from ICS/OT security professionals around the world.
+What helps most is experience from a real plant: a line of the checklist that nobody can answer, a control that did not survive a night shift, or a document that is missing. There is none yet on updates, on incidents or on vendors.
 
-## Ways to Contribute
+When you write a control:
 
-- **New Controls** — Add hardening controls for technologies not yet covered
-- **Vendor Guides** — Add vendor-specific hardening steps (Siemens, Rockwell, Schneider, etc.)
-- **Tools** — Improve existing tools or contribute new automation scripts
-- **Bug Reports** — Report inaccurate guidance or broken scripts
-- **Translations** — Translate documentation to other languages
+- Give it the next number in its document, and never use a number twice. Other people's standards point to them.
+- Say what to do in words that an operator and an auditor both understand.
+- Say what can go wrong in the process, and how to go back.
+- Name the standard it follows, with the number of its requirement.
+- Leave out names of plants, real addresses and passwords.
 
-## Contribution Process
+When you change a tool, remember that it runs in a plant. It opens one connection at a time, it only reads, and it says before it starts that permission is needed. Run the tests first:
 
-1. **Fork** the repository
-2. **Create a branch**: `git checkout -b feature/siemens-s7-hardening`
-3. **Commit your changes**: `git commit -m 'Add Siemens S7-1500 hardening guide'`
-4. **Push to your fork**: `git push origin feature/siemens-s7-hardening`
-5. **Open a Pull Request** with a clear description of changes
+```bash
+python3 -m unittest discover -s tests
+```
 
-## Content Standards
-
-### For Controls & Guides
-- Reference the applicable standard (IEC 62443, NIST SP 800-82, NERC CIP, etc.)
-- Include implementation steps that are actionable
-- Note any operational risk or caveats for OT environments
-- Provide rollback procedures where applicable
-
-### For Tools/Scripts
-- Include docstring with description, author, and usage
-- Add error handling — OT tools must never crash silently
-- Test on isolated/lab environment before submitting
-- Add to requirements.txt if new dependencies are needed
-
-### Safety First
-> ⚠️ All tool contributions must include a safety disclaimer. OT environments are live production systems. Scripts must default to passive/read-only behavior unless explicitly enabled.
-
-## Code of Conduct
-
-- Be professional and respectful
-- Provide context for your suggestions
-- Avoid sharing real credential samples, private IP ranges, or real-world vulnerability details
-
-## Contact
-
-**Ali AlEnezi**
-- GitHub: [@SiteQ8](https://github.com/SiteQ8)
-- Email: [Site@hotmail.com](mailto:Site@hotmail.com)
+Open an issue before a large change. What you contribute is under the MIT licence.

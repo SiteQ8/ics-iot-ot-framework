@@ -1,92 +1,37 @@
-# Getting Started with the ICS/OT Hardening Framework
+# Where to begin
 
-**Author:** Ali AlEnezi (@SiteQ8)
+## If the plant has no security program yet
 
----
+1. Walk the plant with somebody who runs it, and write down every device you see. A list from a drawing is always older than the plant.
+2. Go through the [checklist](../checklists/ics-baseline.md) with the same person.
+3. Look at three things first: is there a way in from the internet, is there a way in for a vendor, and is there a backup of each controller's program that somebody has restored.
+4. Take the controls that answer each no, and write them into the standard of the plant in its own words.
 
-## Who is This Framework For?
+## If it has one
 
-This framework is designed for:
-- **ICS/OT Security Engineers** implementing security programs
-- **Plant/Operations Managers** understanding security requirements
-- **IT Security Teams** extending coverage into OT environments
-- **Auditors & Assessors** evaluating OT security posture
-- **Vendors & Integrators** building secure OT systems
+Take the [controls](../controls/) you are missing. Each has a number, so your own standard can point to it. The [guide for a SCADA server](../guides/scada-hardening.md) shows one of them carried out from beginning to end.
 
----
+## Four rules for every change
 
-## Where to Start
+- The process comes first. If a step can stop it, the step waits for a planned stop.
+- Operations knows before you begin, and says when it is over.
+- The way back is ready and was tried.
+- What you changed is written down on the same day.
 
-### New to OT Security?
-1. Read [Architecture Overview](architecture.md) to understand the threat landscape
-2. Review [Glossary](glossary.md) for key terminology
-3. Start with [ICS Baseline Checklist](../checklists/ics-baseline.md) to assess current state
-4. Prioritize findings and use the relevant control/guide to remediate
+## What to protect first
 
-### Experienced OT Security Professional?
-1. Jump directly to the relevant [Controls](../controls/) or [Guides](../guides/)
-2. Run the [Asset Inventory Tool](../tools/asset-inventory/inventory.py) to discover devices
-3. Run the [Compliance Checker](../tools/compliance-checker/checker.py) against key systems
-4. Use [Policy Templates](../policies/) to build/update your security policies
+1. The safety systems, because they stand between a fault and an injury.
+2. The controllers and the servers that run the process.
+3. The machines that can change them: engineering stations and the jump host.
+4. The boundary with the offices.
 
----
+## How far along you are
 
-## Framework Principles
+| Step | What it looks like | What comes next |
+| --- | --- | --- |
+| 1 | Nobody has a full list of the devices | The list, and a firewall between the offices and the plant |
+| 2 | There are some controls, each done by one person | The checklist, and a monitor that listens |
+| 3 | The rules are written and people follow them | An exercise with operations at the table |
+| 4 | Changes are measured, and old findings close | Looking for an intruder without waiting for an alarm |
 
-### 1. Availability First
-In OT environments, **availability is paramount**. Every hardening action in this framework has been reviewed to ensure it does not interrupt operations. Where risk of disruption exists, a warning is clearly noted.
-
-### 2. Defense in Depth
-No single control provides complete protection. This framework implements multiple overlapping layers:
-```
-Physical Security → Network Segmentation → Host Hardening → 
-Application Controls → Monitoring → Incident Response
-```
-
-### 3. Risk-Based Prioritization
-Not all controls can be implemented simultaneously. Prioritize using:
-- **Safety systems (SIS):** Highest priority — protect at all costs
-- **Critical control systems:** PLCs, DCS controlling physical processes
-- **Support systems:** Historians, HMIs, Engineering Workstations
-- **IT/OT boundary systems:** DMZ, firewalls, jump servers
-
-### 4. Change Control is Mandatory
-Every hardening action in an OT environment requires:
-- Formal change request and approval
-- Tested rollback procedure
-- Operations team notification
-- Maintenance window scheduling
-
----
-
-## Quick Assessment: Where Are You?
-
-Answer these 5 questions to gauge your starting point:
-
-| Question | Yes | No |
-|----------|-----|----|
-| Is your OT network isolated from corporate IT? | ✅ Good | ❌ Critical Finding |
-| Are all default credentials changed? | ✅ Good | ❌ Critical Finding |
-| Do you have an asset inventory of all OT devices? | ✅ Good | ⚠️ Start Here |
-| Is there 24/7 monitoring of OT security events? | ✅ Good | ⚠️ Important |
-| Do you have an OT incident response plan? | ✅ Good | ⚠️ Important |
-
----
-
-## Maturity Levels
-
-| Level | Description | Actions |
-|-------|-------------|---------|
-| **Level 1 — Basic** | No OT-specific security controls | Start with Network Segmentation + Asset Inventory |
-| **Level 2 — Developing** | Some controls, not systematic | Complete baseline checklist, implement monitoring |
-| **Level 3 — Defined** | Documented policies and procedures | Automate checks, test incident response |
-| **Level 4 — Managed** | Measured, continuous improvement | Threat hunting, red team exercises |
-| **Level 5 — Optimized** | Proactive, intelligence-driven | ISAC participation, zero-trust OT |
-
----
-
-## Support
-
-For questions, issues, or contributions:
-- Open a [GitHub Issue](https://github.com/SiteQ8/ics-iot-ot-framework/issues)
-- Email: [Site@hotmail.com](mailto:Site@hotmail.com)
+A question or a mistake goes into an [issue](https://github.com/SiteQ8/ics-iot-ot-framework/issues), or to site@hotmail.com.

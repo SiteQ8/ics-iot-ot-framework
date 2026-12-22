@@ -1,184 +1,114 @@
-# Device Hardening Controls for ICS/OT/IoT
+# Device hardening
 
-**Control Domain:** Endpoint & Device Security  
-**Version:** 1.0  
-**Author:** Ali AlEnezi (@SiteQ8)  
-**Standards Alignment:** IEC 62443-4-2, NIST SP 800-82, CIS Benchmarks
+Controllers, operator screens, engineering stations and connected devices. This page follows IEC 62443-4-2 and NIST SP 800-82 Rev. 3.
 
----
+Try every step on a spare first, and apply it while the process is stopped. Keep the way back ready.
 
-## DH-01: PLC / RTU Hardening
+## DH-01 Controllers
 
-### Control Statement
-All Programmable Logic Controllers (PLCs) and Remote Terminal Units (RTUs) SHALL be hardened before deployment and regularly audited for configuration drift.
+- The password it was shipped with is changed, and the new one is in the vault.
+- The program is protected against reading and writing.
+- The key switch is on RUN, and the key is not in it.
+- Services that nobody uses are off: web server, FTP, Telnet, SNMP.
+- It accepts connections only from the SCADA server and the engineering station, where it can do that.
+- The program and the firmware version are written down, and a copy of the program is in the backup. Compare the two after each visit.
 
-### Hardening Checklist
+What to look for with each maker. The names of the settings change with the model, so check them in its security guide.
 
-```
-[ ] Change all default credentials
-[ ] Disable unused communication ports
-[ ] Enable logic change protection / write protection
-[ ] Configure communication timeout values
-[ ] Disable web server if not required
-[ ] Enable audit logging if supported
-[ ] Use latest stable firmware (test in staging first)
-[ ] Document baseline configuration (hash/checksum)
-[ ] Enable CPU protection mode (keyed switch to RUN)
-[ ] Restrict communication to authorized IP addresses only
-[ ] Disable unused fieldbus protocols
-[ ] Implement memory protection where supported
-```
+| Maker | Look for |
+| --- | --- |
+| Siemens S7 | The protection level of the CPU, PUT/GET turned off, and a password on the program blocks |
+| Rockwell Logix | The key switch on RUN, FactoryTalk Security, trusted slots, and CIP Security where the module has it |
+| Schneider Modicon | The application password, the access control list, and FTP and the web server turned off |
+| Emerson PACSystems, formerly GE | The access levels with their passwords, and OPC UA with its security on |
+| Mitsubishi MELSEC | The remote password and the IP filter |
 
-### Vendor-Specific Guidance
-| Vendor | Key Hardening Actions |
-|--------|----------------------|
-| Siemens S7 | Enable PG/PC access protection Level 3, disable S7comm legacy |
-| Allen-Bradley | Enable Controller Access Level, disable unused CIP services |
-| Schneider Modicon | Enable application protection, disable FTP/HTTP if unused |
-| GE PACSystems | Enable OPC-UA security, disable legacy Ethernet Global Data |
-| Mitsubishi MELSEC | Enable password protection, restrict MELSOFT connection |
+## DH-02 Operator screens and other Windows machines
 
----
-
-## DH-02: HMI / Operator Workstation Hardening
-
-### Control Statement
-Human Machine Interface (HMI) systems SHALL be hardened to minimize attack surface while maintaining operational functionality.
-
-### Windows-Based HMI Hardening
+- Only the programs that are on a list may run. In a plant this does more than antivirus software, because the machine hardly ever changes.
+- No email, no browsing, and no way to the internet.
+- The screen goes back to an operator account when an engineer leaves it.
+- A locked screen must not hide an alarm. Where the operator has to see it at once, lock the room and not the screen.
+- Autorun is off, and USB storage is blocked.
+- The time comes from the clock of the plant.
+- The local firewall is on.
 
 ```powershell
-# Disable unnecessary services
-$ServicesToDisable = @(
-    "RemoteRegistry",
-    "Spooler",        # if printer not needed
-    "Bluetooth Support Service",
-    "SSDP Discovery",
-    "UPnP Device Host",
-    "Xbox Live",
-    "Connected User Experiences and Telemetry"
-)
-foreach ($service in $ServicesToDisable) {
-    Stop-Service -Name $service -Force -ErrorAction SilentlyContinue
-    Set-Service -Name $service -StartupType Disabled
+# Services that an operator screen seldom needs. Read the list before you run it.
+$services = 'RemoteRegistry', 'SSDPSRV', 'upnphost', 'bthserv', 'DiagTrack', 'XblAuthManager', 'Spooler'
+foreach ($name in $services) {
+    if (Get-Service -Name $name -ErrorAction SilentlyContinue) {
+        Stop-Service -Name $name -Force
+        Set-Service -Name $name -StartupType Disabled
+    }
 }
 
-# Enable Windows Firewall
-Set-NetFirewallProfile -Profile Domain,Public,Private -Enabled True
+# USB storage does not start. A keyboard and a mouse still work.
+Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Services\USBSTOR' -Name Start -Value 4
 
-# Disable USB storage (use Group Policy or this registry key)
-Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\USBSTOR" `
-    -Name "Start" -Value 4
-
-# Configure audit policies
+# Who signed in, and who failed to
 auditpol /set /category:"Logon/Logoff" /success:enable /failure:enable
 auditpol /set /category:"Account Logon" /success:enable /failure:enable
-auditpol /set /category:"Object Access" /failure:enable
 ```
 
-### HMI Hardening Checklist
-```
-[ ] Remove all unnecessary software (games, media players, etc.)
-[ ] Disable autorun for all removable media
-[ ] Enable application whitelisting (AppLocker / McAfee ACS)
-[ ] Configure automatic screen lock (max 5 minutes)
-[ ] Restrict internet access (deny-all outbound except required)
-[ ] Deploy host-based IDS/IPS
-[ ] Enable full disk encryption where operationally viable
-[ ] Configure NTP synchronization to trusted OT time server
-[ ] Disable Remote Desktop if not required
-[ ] Remove local administrator accounts (use domain where applicable)
-[ ] Deploy SIEM agent for log forwarding
-[ ] Configure backup schedule (config files, logic, HMI screens)
-```
+`Spooler` prints the shift report in many control rooms. Take it out of the list if yours does.
 
----
+## DH-03 Connected devices
 
-## DH-03: IoT Device Hardening
+Ask before you buy:
 
-### Control Statement
-All IoT devices deployed in or connected to OT environments SHALL meet minimum security requirements before deployment.
+- Can its password be changed?
+- Does it encrypt with TLS 1.2 or later?
+- How long will the maker update it, and is that in writing?
+- Does it work without the maker's cloud?
+- Does it write a log?
 
-### Pre-Deployment Assessment Criteria
-```
-[ ] Device supports encrypted communications (TLS 1.2+)
-[ ] Default credentials can be changed
-[ ] Vendor provides security patches
-[ ] Device does not call home to external servers
-[ ] No hardcoded credentials in firmware
-[ ] Supports certificate-based authentication
-[ ] Provides audit logging
-[ ] Can operate in network-restricted mode
-```
+Then, before it is connected:
 
-### IoT Device Hardening Steps
-1. **Change all default credentials** — Never deploy with factory defaults
-2. **Network isolation** — Place IoT devices in dedicated VLAN/zone
-3. **Disable unused features** — Turn off Bluetooth, UPnP, IFTTT, cloud sync if not needed
-4. **Firmware updates** — Apply latest firmware in staging environment first
-5. **Certificate pinning** — Configure device to only trust known CA certificates
-6. **Disable Telnet/HTTP** — Enforce SSH/HTTPS only
-7. **Implement device identity** — Use X.509 certificates or TPM-based identity
-8. **Monitor behavior** — Establish communication baseline, alert on deviations
+1. Change the password.
+2. Turn off what you do not use: UPnP, Bluetooth, Telnet, the cloud.
+3. Update it.
+4. Put it in a zone of its own that starts no connection into the plant.
+5. Write it into the inventory, with an owner.
 
-### MQTT Security Configuration
-```yaml
-# mosquitto.conf - Hardened MQTT Broker
+An MQTT broker that lets in only devices with a certificate:
+
+```conf
+# mosquitto.conf
 listener 8883
-protocol mqtt
-tls_version tlsv1.2
+allow_anonymous false
 
 cafile /etc/mosquitto/certs/ca.crt
 certfile /etc/mosquitto/certs/server.crt
 keyfile /etc/mosquitto/certs/server.key
+tls_version tlsv1.2
 
+# the name in the certificate is the user name in the list of topics
 require_certificate true
 use_identity_as_username true
-
-allow_anonymous false
-password_file /etc/mosquitto/passwd
-
-# ACL file
 acl_file /etc/mosquitto/acl
-
-# Logging
-log_dest file /var/log/mosquitto/mosquitto.log
-log_type all
 ```
 
----
+## DH-04 The engineering station
 
-## DH-04: Engineering Workstation (EWS) Hardening
+Whoever holds it can change every controller, so it is guarded like one.
 
-### Control Statement
-Engineering Workstations with direct access to PLC/DCS programming SHALL be treated as critical assets with enhanced security controls.
+- It is used for nothing else, and it is not a laptop that goes home.
+- It reaches only the controllers of its own area.
+- Its project files are in the backup, and so is an image of the machine.
+- A change is made for a work order, by two people when it concerns safety.
+- It is locked away or watched when nobody works on it.
 
-### Requirements
-- Dedicated workstation — NOT used for email, browsing, or general tasks
-- Network access strictly limited to devices under maintenance
-- All software changes logged and authorized via change management
-- Baseline image maintained and integrity-verified monthly
-- Physical security: locked cabinet or room when unattended
-- Removable media: only pre-approved, scanned, and logged media permitted
-- VPN or direct connection: all remote programming sessions recorded
+## DH-05 Firmware
 
----
-
-## DH-05: Firmware Integrity and Supply Chain
-
-### Requirements
-- Verify firmware hashes against vendor-published checksums before installation
-- Maintain inventory of all firmware versions deployed
-- Subscribe to vendor security advisories (ICS-CERT, vendor portals)
-- Test firmware updates in isolated environment before production deployment
-- Document change window, rollback plan, and approval for each update
-- Prefer signed firmware with PKI verification where supported
-
----
+- Take it from the maker's own site, and compare its checksum or its signature.
+- Try it on a spare of the same model.
+- Know the way back before you begin. Some controllers cannot return to an older version.
+- Subscribe to the advisories of your makers, and to those that CISA publishes for industrial systems.
+- An update that can wait for the next stop waits for it. Until then, close the port.
 
 ## References
-- IEC 62443-4-2: Technical Security Requirements for IACS Components
-- NIST SP 800-82 Rev.3: OT Security Guide
-- CIS Benchmarks for Windows, Linux
-- NSA Cybersecurity Guidance for OT Environments
-- CISA ICS-CERT Advisories
+
+- IEC 62443-4-2, technical security requirements for components
+- NIST SP 800-82 Rev. 3, Guide to Operational Technology (OT) Security
+- CIS Benchmarks for Windows and Linux

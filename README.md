@@ -1,199 +1,103 @@
+<!-- logo -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="about/logo-dark.svg">
+    <img src="about/logo.svg" height="84" alt="ics-iot-ot-framework">
+  </picture>
+</p>
+<!-- /logo -->
+
 # ICS/IoT/OT Hardening Framework
 
-<div align="center">
+Twenty controls, a checklist of 64 lines and one guide carried out from beginning to end, for a plant that wants to be harder to attack. They are written to be copied into the plant's own standard. Two small Python tools help to fill the checklist.
 
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Version](https://img.shields.io/badge/version-1.0.0-green.svg)
-![Maintained](https://img.shields.io/badge/maintained-yes-brightgreen.svg)
-![ICS](https://img.shields.io/badge/ICS-Hardening-orange.svg)
-![OT](https://img.shields.io/badge/OT-Security-red.svg)
+## What is in it
 
-**A security hardening framework for Industrial Control Systems (ICS), Internet of Things (IoT), and Operational Technology (OT) environments.**
+| Document | What it holds |
+| --- | --- |
+| [Where to begin](docs/getting-started.md) | The first steps, for a plant with no security program and for one that has it |
+| [Baseline checklist](checklists/ics-baseline.md) | 64 lines in eight parts, each with the control that explains it |
+| [Access control](controls/access-control.md) | AC-01 to AC-05: roles, accounts, a second factor, administrators, doors |
+| [Network security](controls/network-security.md) | NS-01 to NS-06: zones, what may cross, the way in from outside, wireless, protocols, watching |
+| [Device hardening](controls/device-hardening.md) | DH-01 to DH-05: controllers, operator screens, connected devices, the engineering station, firmware |
+| [Monitoring and logging](controls/monitoring-logging.md) | ML-01 to ML-04: what is written down, the first alarms, what is normal, who picks it up |
+| [Hardening a SCADA server](guides/scada-hardening.md) | One server step by step, with its commands and the way back |
+| [Glossary](docs/glossary.md) | 31 terms in plain words |
 
-*Developed by [Ali AlEnezi](mailto:Site@hotmail.com), [@SiteQ8](https://github.com/SiteQ8)*
+There is no document yet on updates, on incidents or on vendors. The checklist has lines for all three.
 
-</div>
+The controls follow IEC 62443, NIST SP 800-82 Rev. 3 and NERC CIP, and each document names the parts it takes from them. They do not replace a standard, and following them does not certify anything.
 
----
+## The two tools
 
-## Overview
+Both open one connection at a time and close it without sending anything. They need Python 3.8 and nothing else.
 
-The **ICS/IoT/OT Hardening Framework** provides structured security controls, step-by-step implementation guides, automation tools, and audit checklists to protect operational technology environments from cyber threats.
-
-This framework aligns with internationally recognized standards including:
-- **NIST SP 800-82** (Guide to ICS Security)
-- **IEC 62443** (Industrial Automation and Control Systems Security)
-- **NERC CIP** (Critical Infrastructure Protection)
-- **MITRE ATT&CK for ICS**
-- **CIS Controls**
-- **ISA/IEC 62443**
-
----
-
-## Framework Structure
-
-```
-ics-iot-ot-framework/
-├── 📁 controls/              # Security control definitions
-│   ├── access-control.md
-│   ├── device-hardening.md
-│   ├── network-security.md
-│   ├── monitoring-logging.md
-│   ├── patch-management.md
-│   └── incident-response.md
-├── 📁 guides/                # Step-by-step implementation guides
-│   ├── plc-hardening.md
-│   ├── scada-hardening.md
-│   ├── hmi-hardening.md
-│   ├── network-segmentation.md
-│   ├── iot-device-hardening.md
-│   └── remote-access-security.md
-├── 📁 tools/                 # Automation & assessment tools
-│   ├── asset-inventory/
-│   ├── compliance-checker/
-│   └── network-scanner/
-├── 📁 checklists/            # Audit & baseline checklists
-│   ├── ics-baseline.md
-│   ├── iot-baseline.md
-│   └── ot-baseline.md
-├── 📁 policies/              # Security policy templates
-│   ├── acceptable-use.md
-│   ├── change-management.md
-│   └── vendor-access.md
-├── 📁 templates/             # Reporting & documentation templates
-│   ├── risk-assessment.md
-│   └── incident-report.md
-└── 📁 docs/                  # Framework documentation
-    ├── getting-started.md
-    ├── architecture.md
-    └── glossary.md
-```
-
----
-
-## Quick Start
-
-### Prerequisites
-- Python 3.8+
-- Network access to target OT/ICS environment
-- Administrative privileges on target systems
-
-### Installation
+**The list of devices.** It tries 13 industrial ports on each address, with a pause between them, and asks a Modbus device for its nameplate. It takes at most 256 addresses at a time.
 
 ```bash
-git clone https://github.com/SiteQ8/ics-iot-ot-framework.git
-cd ics-iot-ot-framework
-pip install -r requirements.txt
+python3 tools/asset-inventory/inventory.py --network 203.0.113.0/24 --output devices.csv
 ```
 
-### Run Compliance Checker
+**A few answers for the checklist.** It tries eight ports on one device, says which lines of the checklist they answer, and lists four more that somebody has to look at.
 
 ```bash
-cd tools/compliance-checker
-python checker.py --target <IP_RANGE> --profile ics-baseline
+python3 tools/compliance-checker/checker.py --target 203.0.113.45
 ```
 
-### Run Asset Inventory
+A port that does not answer from where you stand can still answer from somewhere else, and a device that stays silent is missing from the list. Walk the plant as well.
+
+Use them only on systems that you own or have written permission to test, and tell the control room first. Even a single connection can stop an old controller.
+
+## Tests
 
 ```bash
-cd tools/asset-inventory
-python inventory.py --network <NETWORK_CIDR> --output report.json
+python3 -m unittest discover -s tests
 ```
 
----
-
-## Security Controls
-
-| Domain | Controls | Coverage |
-|--------|----------|----------|
-| Access Control | IAM, MFA, PAM | ✅ Full |
-| Network Security | Segmentation, Firewall, DMZ | ✅ Full |
-| Device Hardening | PLCs, RTUs, HMIs, IoT | ✅ Full |
-| Monitoring & Logging | SIEM, IDS, Audit Logs | ✅ Full |
-| Patch Management | Vulnerability & Updates | ✅ Full |
-| Incident Response | Detection, Containment | ✅ Full |
-| Physical Security | Access, Environment | ✅ Full |
-| Vendor Management | Third-party Access | ✅ Full |
-
----
-
-## Supported Technologies
-
-### ICS/SCADA
-- Siemens SIMATIC S7 Series
-- Rockwell Allen-Bradley PLCs
-- Schneider Electric Modicon
-- GE iFIX / Proficy
-- Inductive Automation Ignition
-- Wonderware InTouch
-
-### IoT Protocols
-- Modbus TCP/RTU
-- DNP3
-- IEC 61850
-- OPC-UA / OPC-DA
-- BACnet
-- MQTT / AMQP
-- PROFINET / PROFIBUS
-
-### Network Equipment
-- Cisco Industrial Ethernet
-- Hirschmann / Belden
-- Moxa Industrial Switches
-- Fortinet FortiGate (OT)
-
----
-
-## Threat Coverage (MITRE ATT&CK for ICS)
-
-| Tactic | Techniques Covered |
-|--------|--------------------|
-| Initial Access | Spearphishing, External Remote Services, Drive-by Compromise |
-| Execution | Scripting, Command-Line Interface, Native API |
-| Persistence | Modify Program, System Firmware, Valid Accounts |
-| Evasion | Masquerading, Rootkit, Indicator Removal |
-| Discovery | Remote System Discovery, Network Sniffing |
-| Lateral Movement | Remote Services, Exploitation of Remote Services |
-| Collection | Automated Collection, Screen Capture |
-| Inhibit Response | Block Reporting, Activate Firmware Update Mode |
-| Impair Process Control | Modify Control Logic, Spoof Reporting Message |
-
----
-
-## Documentation
-
-- [Getting Started Guide](docs/getting-started.md)
-- [Framework Architecture](docs/architecture.md)
-- [Glossary of Terms](docs/glossary.md)
-
----
+They check the two tools without opening a connection, and that every link between the documents leads somewhere.
 
 ## Contributing
 
-Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting pull requests.
+[CONTRIBUTING.md](CONTRIBUTING.md) says what is missing and how a control is written.
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/new-control`)
-3. Commit your changes (`git commit -m 'Add new PLC hardening control'`)
-4. Push to the branch (`git push origin feature/new-control`)
-5. Open a Pull Request
+<!-- about -->
+## The author and the book
 
----
+<a href="https://cyberingulf.3li.info/"><img src="about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-## Disclaimer
+ics-iot-ot-framework is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
-This framework is intended for **authorized use only**. Always obtain proper authorization before performing any security assessments. The authors are not responsible for misuse or damages caused by using this framework.
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When somebody who tried a control in a plant reports that it did not survive the night shift, its wording is changed here first, and then in the book. It adds:
 
----
+- A checklist of 64 lines to walk a plant with its operator, each line pointing to the control that explains it (chapter 14, Critical Infrastructure and Operational Technology)
+- A SCADA server hardened from the first command to the signature of operations, with the way back if something stops (chapter 14, Critical Infrastructure and Operational Technology)
+- The first three alarms for a control network, written for Splunk, and who answers each (chapter 19, Security Operations, Threat Intelligence and Incident Response)
+
+<br clear="both">
+
+<div dir="rtl">
+
+## عن الأداة والكتاب
+
+<a href="https://gulfcyber.3li.info/"><img src="about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+
+عشرون ضابطا وقائمة فحص من 64 سطرا ودليل مطبق خطوة بخطوة لتحصين خادم SCADA، كتبت لينقلها من يؤمن المصنع إلى معياره الداخلي، ومعها أداتان صغيرتان بلغة بايثون تعينان على ملء القائمة.
+
+أعدها [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+
+تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+
+حين يقول من طبق ضابطا في مصنعه إنه لم ينجح في المناوبة الليلية، تعدل صيغته هنا أولا ثم يعدل ما كتب عنه في الكتاب.
+
+- تحصين خادم SCADA من أول أمر إلى توقيع المشغل، ومعه طريق الرجوع إذا توقف شيء (الفصل 8، أمن الأنظمة ونقاط النهاية)
+- قائمة من 64 سطرا يمشي بها القارئ في المصنع مع مشغله، وكل سطر يحيل إلى الضابط الذي يشرحه (الفصل 12، أمن الأنظمة الصناعية وإنترنت الأشياء)
+- أول ثلاثة إنذارات في شبكة المصنع مكتوبة لنظام Splunk، ومن يرد على كل منها (الفصل 14، مراقبة الأمن والعمليات الأمنية)
+
+<br clear="both">
+
+</div>
+<!-- /about -->
 
 ## License
 
-This project is licensed under the MIT License, see the [LICENSE](LICENSE) file for details.
-
----
-
-## Contact
-
-**Ali AlEnezi**
-- GitHub: [@SiteQ8](https://github.com/SiteQ8)
-- Email: [Site@hotmail.com](mailto:Site@hotmail.com)
+MIT, see [LICENSE](LICENSE).

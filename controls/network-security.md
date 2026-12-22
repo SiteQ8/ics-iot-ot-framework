@@ -1,216 +1,93 @@
-# Network Security Controls for ICS/OT Environments
+# Network security
 
-**Control Domain:** Network Security  
-**Version:** 1.0  
-**Author:** Ali AlEnezi (@SiteQ8)  
-**Standards Alignment:** IEC 62443-3-3, NIST SP 800-82, NERC CIP-005
+How the plant is split, what may cross from one part to the next, and who watches it. This page follows IEC 62443-3-3, NIST SP 800-82 Rev. 3 and NERC CIP-005.
 
----
+## NS-01 The plant is split into zones
 
-## NS-01: Network Segmentation and Zoning
+| Level | What is there | Talks to |
+| --- | --- | --- |
+| 4 | Offices, email, planning | 3.5 only |
+| 3.5 | The industrial DMZ: jump host, copy of the historian, update server | 4 and 3 |
+| 3 | Site operations: historian, engineering stations, backup | 3.5 and 2 |
+| 2 | Supervision: SCADA servers and operator screens | 3 and 1 |
+| 1 | Controllers and remote terminal units | 2 and 0 |
+| 0 | Sensors, valves and motors | 1 |
 
-### Control Statement
-ICS/OT networks SHALL be segmented from corporate IT networks and the internet using a Defense-in-Depth architecture with clearly defined security zones.
+Safety systems have a zone of their own beside level 1. Nothing outside writes to it, and the engineering station for it is used for nothing else.
 
-### Implementation Requirements
+- Put a firewall between 4 and 3.5, and another between 3.5 and 3.
+- Split level 2 and level 1 again by process, so that trouble in one line stays in that line.
+- A VLAN on its own is not a boundary. It becomes one when a firewall or an access list stands between it and the rest.
+- Where data only has to leave, a data diode does more than any rule.
 
-**Zone Architecture:**
-```
-[Internet]
-    │
-[Firewall L1]
-    │
-[DMZ Zone] ── Historian, Jump Server, Patch Server
-    │
-[Firewall L2]
-    │
-[Control Network Zone L3] ── Operator HMI, Engineering Workstations
-    │
-[Process Control Zone L2] ── DCS, SCADA Servers, PLCs
-    │
-[Field Zone L1] ── RTUs, Field Devices, Sensors
-    │
-[Safety Zone L0] ── Safety Instrumented Systems (SIS)
-```
+## NS-02 Only what is written down may cross
 
-**Purdue Model / ISA-95 Alignment:**
-| Level | Zone | Devices |
-|-------|------|---------|
-| 0 | Process | Sensors, Actuators |
-| 1 | Field | PLCs, RTUs |
-| 2 | Control | SCADA/DCS, HMIs |
-| 3 | Site Operations | Historians, Batch Mgmt |
-| 3.5 | DMZ | Firewalls, Jump Hosts |
-| 4 | Business | ERP, Corporate IT |
+Begin with nothing allowed, then add one line for each thing the plant needs.
 
-### Technical Controls
-- Deploy industrial firewalls (Fortinet, Palo Alto, Cisco) at each zone boundary
-- Implement unidirectional gateways (data diodes) where applicable
-- Use VLAN segmentation within zones
-- Enforce strict inter-zone traffic rules — default DENY all
+| From | To | What | Why |
+| --- | --- | --- | --- |
+| Historian, level 3 | Its copy in the DMZ | The port of the historian | The offices read the copy. The plant opens the connection, so nothing has to come in. |
+| Jump host, DMZ | Engineering station, level 3 | RDP, 3389 | Work from outside, with a second factor |
+| Update server, DMZ | Servers of level 3 and 2 | HTTPS, 443 | Updates that were tried first |
+| SCADA server, level 2 | Controllers, level 1 | Modbus 502, S7 102, EtherNet/IP 44818 | Only the ones in use, and only from this server |
+| Anything | Safety zone | Nothing | Raise an alarm |
+| Anything | Internet | Nothing | Raise an alarm |
 
----
+- Each line has an owner and a date. Read the whole list once a year and take out what nobody can explain.
+- Telnet, FTP, plain HTTP and SNMP versions 1 and 2c do not cross a boundary. Where an old controller has nothing else, keep them inside its zone.
 
-## NS-02: Industrial Firewall Rules
+## NS-03 One way in from outside
 
-### Control Statement
-All traffic crossing security zone boundaries SHALL be explicitly permitted via firewall rules. All other traffic SHALL be denied by default.
+1. The person signs in to the VPN with a second factor.
+2. The VPN ends in the DMZ and not in the plant.
+3. From there the person signs in to the jump host, which records the session.
+4. The jump host opens a session to one named machine.
 
-### Recommended Baseline Rules
+- A session ends after eight hours at most, and a recording is kept for 90 days.
+- A vendor's way in is closed until somebody in the plant opens it for a work order.
+- Nobody installs a remote access tool of their own, and a modem or a 4G router in a cabinet is a finding.
 
-```yaml
-# ICS Firewall Baseline Policy
-default_policy: DENY
+## NS-04 Wireless is asked for, not found
 
-allowed_inbound_to_control_zone:
-  - source: DMZ
-    destination: HMI_Servers
-    protocol: OPC-UA
-    port: 4840
-    action: ALLOW
-    log: true
+- Use WPA3-Enterprise, or WPA2-Enterprise where a device cannot do better, with a certificate for each device.
+- Field instruments use WirelessHART or ISA100.11a.
+- The wireless network of the plant is not the one of the offices.
+- Walk the plant with a scanner twice a year and look for access points that nobody asked for. Phones that share their connection count.
+- A list of allowed MAC addresses stops nobody, so do not count on it.
 
-  - source: DMZ
-    destination: Historian
-    protocol: TCP
-    port: 1433  # SQL
-    action: ALLOW
-    log: true
+## NS-05 The firewall understands the protocol
 
-  - source: DMZ
-    destination: Engineering_WS
-    protocol: RDP
-    port: 3389
-    action: ALLOW
-    mfa_required: true
-    log: true
+A port that is open for reading is open for writing too, unless the firewall looks inside.
 
-denied_always:
-  - source: ANY
-    destination: SIS_Zone
-    action: DENY
-    log: true
-    alert: true
+| Protocol | Port | What to allow or stop |
+| --- | --- | --- |
+| Modbus TCP | TCP 502 | Function codes. 5, 6, 15, 16, 22 and 23 write. |
+| DNP3 | TCP 20000 | Operate and direct operate |
+| IEC 60870-5-104 | TCP 2404 | Types 45 to 64 are commands |
+| S7 | TCP 102 | Program download, and stop |
+| EtherNet/IP | TCP 44818, UDP 2222 | CIP services that change a tag or a program |
+| OPC UA | TCP 4840 | Encrypted from end to end, so the server itself has to decide |
+| BACnet | UDP 47808 | Write property |
+| PROFINET | No IP port for real time data | It stays inside its zone |
 
-  - source: Internet
-    destination: ANY_ICS
-    action: DENY
-    log: true
-    alert: CRITICAL
-```
+Alarms to begin with:
 
-### Prohibited Protocols in OT Zones
-- Telnet (use SSH)
-- FTP (use SFTP)
-- HTTP (use HTTPS)
-- SNMPv1/v2 (use SNMPv3)
-- RDP without MFA
+- a Modbus write from any address but the SCADA server
+- a program download outside a work order
+- a new pair of machines that talk to each other
+- a stop command to a controller
+- anything that is sent to the safety zone
 
----
+## NS-06 Somebody watches
 
-## NS-03: Remote Access Security
-
-### Control Statement
-All remote access to ICS/OT environments SHALL be performed through a secure, authenticated, monitored jump server or industrial DMZ. Direct VPN tunnels to the OT network are PROHIBITED.
-
-### Architecture
-
-```
-[Remote User]
-     │ (MFA Required)
-     ▼
-[VPN Gateway] ──► [Jump Server in DMZ]
-                         │
-                   [Session Recording]
-                         │
-               ┌─────────┴─────────┐
-               ▼                   ▼
-        [Control Zone]      [Engineering Zone]
-```
-
-### Requirements
-- All sessions MUST be recorded and stored for minimum 90 days
-- MFA mandatory for all remote sessions
-- Time-limited session tokens (max 8 hours)
-- Vendor remote access requires separate credentials and pre-approval
-- Privileged Access Workstations (PAW) for admin connections
-- Concurrent sessions limited to 1 per user
-
----
-
-## NS-04: Wireless Security
-
-### Control Statement
-Wireless networks in ICS/OT environments SHALL be strictly controlled. Consumer Wi-Fi standards are PROHIBITED in process control areas.
-
-### Requirements
-- Use WPA3-Enterprise with 802.1X authentication
-- Separate SSIDs for OT wireless with VLAN isolation
-- Deploy WIDS/WIPS to detect rogue access points
-- Industrial wireless: ISA100.11a or WirelessHART preferred
-- Wireless devices require MAC address whitelisting
-- Regular RF surveys to detect unauthorized APs
-
-### Prohibited
-- WEP, WPA, WPA2-PSK in OT environments
-- Consumer-grade wireless routers
-- Bluetooth without formal risk assessment
-- Personal mobile hotspots in control rooms
-
----
-
-## NS-05: Protocol Whitelisting and Deep Packet Inspection
-
-### Control Statement
-ICS-specific protocols SHALL be inspected and validated to ensure only legitimate commands and data are transmitted.
-
-### Supported DPI for ICS Protocols
-| Protocol | Port | DPI Capability |
-|----------|------|----------------|
-| Modbus TCP | 502 | Function code validation |
-| DNP3 | 20000 | Request/response validation |
-| IEC 60870-5-104 | 2404 | ASDU type filtering |
-| OPC-UA | 4840 | Session/subscription control |
-| EtherNet/IP | 44818 | CIP service filtering |
-| BACnet | 47808 | Object type filtering |
-| PROFINET | 34962 | I/O data validation |
-
-### Anomaly Detection Rules
-```
-ALERT: Modbus function code > 6 from unknown source
-ALERT: DNP3 direct operate command outside maintenance window
-ALERT: New OPC-UA session from unregistered client
-ALERT: Unusual polling frequency (>10x baseline)
-ALERT: Write commands to SIS from non-engineering workstation
-```
-
----
-
-## NS-06: Network Monitoring and Traffic Baseline
-
-### Control Statement
-Continuous network monitoring SHALL be deployed in all ICS/OT environments with anomaly detection capabilities.
-
-### Recommended Monitoring Stack
-- **Passive Network Monitoring:** Claroty, Dragos, Nozomi Networks, Tenable OT
-- **SIEM Integration:** Splunk ES, IBM QRadar, Microsoft Sentinel
-- **Log Retention:** Minimum 12 months for OT events
-- **Alerting:** 24/7 SOC coverage or automated escalation
-
-### Key Metrics to Monitor
-- New device detection on OT network
-- Changes to PLC/RTU configuration
-- Unusual inter-zone traffic patterns
-- Protocol anomalies and command injection attempts
-- Authentication failures
-- USB/removable media insertion events
-
----
+- Copy the traffic of the main switches to a monitor that only listens. An active scan can stop an old controller.
+- Let it learn for some weeks, through a night, a weekend and a shift change. What it knows by then is normal.
+- Send its alarms to people who know whom to call in the plant.
+- Keep what it saw for 12 months.
 
 ## References
 
-- NIST SP 800-82 Rev. 3 — Guide to Operational Technology (OT) Security
-- IEC 62443-3-3 — System security requirements and security levels
-- NERC CIP-005 — Electronic Security Perimeters
-- CISA ICS-CERT Best Practices
-- SANS ICS Security Curriculum
+- IEC 62443-3-3, system security requirements and security levels
+- NIST SP 800-82 Rev. 3, Guide to Operational Technology (OT) Security
+- NERC CIP-005, electronic security perimeters
+- ISA-95 and the Purdue model, for the levels

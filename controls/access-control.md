@@ -1,123 +1,62 @@
-# Access Control for ICS/OT Environments
+# Access control
 
-**Control Domain:** Identity & Access Management  
-**Version:** 1.0  
-**Author:** Ali AlEnezi (@SiteQ8)  
-**Standards Alignment:** IEC 62443-2-1, NIST SP 800-82, NERC CIP-004/007
+Who may do what in the plant, and how they show who they are. This page follows IEC 62443-2-1, NIST SP 800-82 Rev. 3, NERC CIP-004 and CIP-007.
 
----
+The numbers are a place to start. Change them where your process needs others, and write down why.
 
-## AC-01: Least Privilege and Role-Based Access Control (RBAC)
+## AC-01 Each role has only what it needs
 
-### Control Statement
-All user accounts in ICS/OT environments SHALL be granted the minimum privileges required to perform their job function.
+| Role | May do | Where |
+| --- | --- | --- |
+| Operator | Watch, and acknowledge alarms | Level 2 |
+| Senior operator | The same, and change set points | Level 2 |
+| Engineer | Change programs and settings | Levels 1 to 3 |
+| Administrator | Run the servers, the accounts and the network | Levels 2 to 3.5 |
+| Vendor | Work on one named device while somebody watches | That device, for the hours agreed |
+| Auditor | Read settings and logs | Level 3 |
+| Emergency | Everything | Only when nobody else can work |
 
-### OT Role Definitions
+Look for an operator who can change a program, and for an engineer who works all day from an administrator account. Both are findings.
 
-| Role | Permissions | Zone Access |
-|------|-------------|-------------|
-| Operator | Read, Acknowledge Alarms | L2 - Control |
-| Senior Operator | Read, Write Setpoints | L2 - Control |
-| Engineer | Full Configuration | L1-L3 |
-| Administrator | Full System Admin | L1-L4 |
-| Vendor | Time-limited, Supervised | Specific assets only |
-| Auditor | Read-only, Logs | L3 - Site Ops |
-| Emergency | Break-glass, Full Access | All zones |
+## AC-02 An account has a beginning and an end
 
-### Implementation
-```yaml
-# Example RBAC Policy (OPC-UA Namespace)
-roles:
-  operator:
-    read: [process_data, alarms, trends]
-    write: []
-    execute: [ack_alarm, silence_alarm]
-    
-  engineer:
-    read: [all]
-    write: [setpoints, configuration, tags]
-    execute: [all]
-    requires_mfa: true
-    
-  vendor:
-    read: [specific_asset_namespace]
-    write: [specific_asset_namespace]
-    execute: [specific_maintenance_commands]
-    valid_from: "{ticket_open_time}"
-    valid_until: "{ticket_close_time}"
-    supervisor_required: true
-```
+- Somebody approves each account, by name and by role.
+- People do not share accounts. Where a screen has to stay signed in for safety, write down who was on shift, and let that screen do nothing that needs an engineer.
+- All accounts are read through every three months.
+- A vendor's account ends with the work order.
+- An account that nobody used for 90 days is turned off. Before you turn off a service account, find out what runs on it.
 
----
+## AC-03 A second factor
 
-## AC-02: Account Lifecycle Management
+| Way in | Second factor |
+| --- | --- |
+| From outside the plant | Always |
+| Engineering station | Always. A smart card with a PIN works without the internet. |
+| Administrator account | Always |
+| Operator screen | Where it does not slow down the answer to an alarm. A badge with a PIN is quick. |
+| Emergency account | Two people open it together |
 
-### Requirements
-- All accounts require formal approval workflow
-- Shared/generic accounts are PROHIBITED (exception: emergency break-glass)
-- Accounts reviewed quarterly and disabled when no longer needed
-- Contractor/vendor accounts auto-expire after project completion
-- Dormant accounts (90+ days inactive) auto-disabled
+Choose a factor that still works when the plant is cut off. A code sent to a phone does not reach a control room with no signal.
 
-### Account Types
-```
-Standard User Accounts     → Named individuals, limited scope
-Service/Application Accts  → Non-human, strict IP/hostname binding
-Emergency (Break-glass)    → Sealed envelope, dual authorization
-Vendor Accounts            → Time-limited, supervisor-supervised
-```
+## AC-04 Powerful accounts are kept apart
 
----
+- Their passwords are in a vault, and nobody knows them by heart.
+- They are opened for a job and for its hours, then the password is changed.
+- Their sessions go through the jump host, which records them.
+- A service account works from one machine only.
+- The vault has a copy on paper in a sealed envelope, because the vault can be down on the day you need it.
 
-## AC-03: Multi-Factor Authentication (MFA)
+## AC-05 The door counts too
 
-### Control Statement
-MFA SHALL be required for all privileged access, remote access, and engineering workstation logins.
-
-### Requirements by Access Type
-| Access Type | MFA Required | Acceptable Factors |
-|-------------|-------------|-------------------|
-| Remote Access (VPN) | Mandatory | Hardware token + PIN |
-| Engineering Workstations | Mandatory | Smart card + PIN |
-| HMI Operator Login | Recommended | Badge + PIN |
-| Local Console Access | Conditional | PIN (when remote is unavailable) |
-| Emergency Access | Dual Authorization | Two senior engineers |
-
----
-
-## AC-04: Privileged Access Management (PAM)
-
-### Control Statement
-All privileged accounts SHALL be managed through a Privileged Access Management solution with session recording and just-in-time access provisioning.
-
-### PAM Requirements
-- **Session recording:** All privileged sessions recorded (video + keystrokes)
-- **Password vaulting:** All OT system passwords stored in encrypted vault
-- **Just-in-time access:** Privileged access granted only for approved windows
-- **Password rotation:** Automatic rotation after each privileged session
-- **Audit trail:** Complete audit trail for all privileged actions
-
-### Recommended PAM Tools for OT
-- CyberArk (OT edition)
-- BeyondTrust
-- Delinea (Thycotic)
-
----
-
-## AC-05: Physical Access Controls
-
-### Requirements
-- Control rooms require badge + PIN access
-- Visitor access requires escort at all times
-- Server rooms require two-factor physical access (badge + biometric)
-- USB ports physically disabled or blocked on OT workstations
-- Removable media policy: all media scanned in isolated kiosk before use
-- CCTV coverage of all control areas with 90-day retention
-
----
+- The control room opens with a badge and a PIN, and the server room with a second factor.
+- Visitors and vendors are not left alone.
+- USB ports on operator and engineering stations are blocked. What has to come in on a stick is scanned on a machine that is not connected to the plant.
+- Cabinets with controllers in them are locked, and somebody knows where the keys are.
+- Cameras watch the rooms and the cabinets, and keep 90 days.
 
 ## References
-- NERC CIP-004: Personnel & Training
-- NERC CIP-007: Systems Security Management
-- IEC 62443-2-1: Security Management System
-- NIST SP 800-53: AC Control Family
+
+- IEC 62443-2-1, security program requirements for asset owners
+- NIST SP 800-82 Rev. 3, Guide to Operational Technology (OT) Security
+- NERC CIP-004, personnel and training
+- NERC CIP-007, system security management
