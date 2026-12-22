@@ -7,7 +7,7 @@ What the plant writes down, what raises an alarm, and who picks it up. This page
 | Device | Events | Keep |
 | --- | --- | --- |
 | Firewall | Allowed, refused, changes of the rules | 12 months |
-| Operator screen and engineering station | Sign ins, failed sign ins, programs that were stopped from running | 12 months |
+| Operator screen and engineering station | Sign-ins, failed sign-ins, programs that were stopped from running | 12 months |
 | Controller | Program downloads, changes of mode, stops | 12 months |
 | Jump host | Every session, with its recording | Log 24 months, recording 90 days |
 | SCADA server | Changes of the project, of accounts and of set points | 12 months |

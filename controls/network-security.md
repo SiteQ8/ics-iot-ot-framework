@@ -68,7 +68,7 @@ A port that is open for reading is open for writing too, unless the firewall loo
 | EtherNet/IP | TCP 44818, UDP 2222 | CIP services that change a tag or a program |
 | OPC UA | TCP 4840 | Where it is encrypted the firewall sees nothing, so the server itself has to decide |
 | BACnet | UDP 47808 | Write property |
-| PROFINET | No IP port for real time data | It stays inside its zone |
+| PROFINET | No IP port for real-time data | It stays inside its zone |
 
 Alarms to begin with:
 

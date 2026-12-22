@@ -104,6 +104,10 @@ def addresses(text):
     return [str(a) for a in network.hosts()] or [str(network.network_address)]
 
 
+def count(number, one, many):
+    return f"{number} {one if number == 1 else many}"
+
+
 def save(devices, path):
     if path.endswith(".csv"):
         with open(path, "w", newline="", encoding="utf-8") as out:
@@ -141,8 +145,9 @@ def main(arguments=None):
 
     least = len(todo) * len(PORTS) * args.pause / 60
     print("Use this only on systems that you own or have written permission to test.", file=sys.stderr)
-    print(f"{len(todo)} addresses, {len(PORTS)} ports on each, one at a time.", file=sys.stderr)
-    print(f"It takes {least:.0f} minutes or more." if least >= 1 else "It takes less than a minute.", file=sys.stderr)
+    print(f"{count(len(todo), 'address', 'addresses')}, {len(PORTS)} ports on each, one at a time.", file=sys.stderr)
+    print(f"It takes {count(int(least), 'minute', 'minutes')} or more." if least >= 1 else "The pauses take less than a minute.",
+          file=sys.stderr)
 
     devices = []
     for address in todo:

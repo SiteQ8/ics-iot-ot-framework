@@ -16,7 +16,7 @@ Twenty controls, a checklist of 64 lines and one guide carried out from beginnin
 | Document | What it holds |
 | --- | --- |
 | [Where to begin](docs/getting-started.md) | The first steps, for a plant with no security program and for one that has it |
-| [Baseline checklist](checklists/ics-baseline.md) | 64 lines in eight parts, each with the control that explains it |
+| [Baseline checklist](checklists/ics-baseline.md) | 64 lines in eight parts, with the control that explains a line where there is one |
 | [Access control](controls/access-control.md) | AC-01 to AC-05: roles, accounts, a second factor, administrators, doors |
 | [Network security](controls/network-security.md) | NS-01 to NS-06: zones, what may cross, the way in from outside, wireless, protocols, watching |
 | [Device hardening](controls/device-hardening.md) | DH-01 to DH-05: controllers, operator screens, connected devices, the engineering station, firmware |
@@ -30,7 +30,7 @@ The controls follow IEC 62443, NIST SP 800-82 Rev. 3 and NERC CIP, and each docu
 
 ## The two tools
 
-Both open one connection at a time and close it without sending anything. They need Python 3.8 and nothing else.
+Both open one connection at a time and close it again. The only thing that either of them sends is a question to a Modbus device, for its nameplate. They need Python 3.8 and nothing else.
 
 **The list of devices.** It tries 13 industrial ports on each address, with a pause between them, and asks a Modbus device for its nameplate. It takes at most 256 addresses at a time.
 
@@ -69,7 +69,7 @@ ics-iot-ot-framework is by [Ali AlEnezi](https://3li.info), a senior security ar
 
 Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When somebody who tried a control in a plant reports that it did not survive the night shift, its wording is changed, here and in the book. It adds:
 
-- A checklist of 64 lines to walk a plant with its operator, each line pointing to the control that explains it (chapter 14, Critical Infrastructure and Operational Technology)
+- A checklist of 64 lines to walk a plant with its operator, with the control that explains a line where there is one (chapter 14, Critical Infrastructure and Operational Technology)
 - A SCADA server hardened from the first command to the signature of operations, with the way back if something stops (chapter 14, Critical Infrastructure and Operational Technology)
 - The first three alerts for a control network, written for Splunk, and who answers each (chapter 19, Security Operations, Threat Intelligence and Incident Response)
 
@@ -90,7 +90,7 @@ Its information is used to update his textbook, [Cybersecurity in the Gulf](http
 إذا قال من طبق ضابطا في مصنعه إنه لم ينجح في المناوبة الليلية عدلت صيغته هنا وفي الكتاب.
 
 - تحصين خادم SCADA من أول أمر إلى توقيع المشغل، مع طريق الرجوع إذا توقف شيء (الفصل 8، أمن الأنظمة ونقاط النهاية)
-- قائمة من 64 سطرا يمشي بها القارئ في المصنع مع مشغله، وكل سطر يحيل إلى الضابط الذي يشرحه (الفصل 12، أمن الأنظمة الصناعية وإنترنت الأشياء)
+- قائمة من 64 سطرا يمشي بها القارئ في المصنع مع مشغله، ومع السطر الضابط الذي يشرحه إن وجد (الفصل 12، أمن الأنظمة الصناعية وإنترنت الأشياء)
 - أول ثلاثة تنبيهات في شبكة المصنع مكتوبة لنظام Splunk، ومن يرد على كل منها (الفصل 14، مراقبة الأمن والعمليات الأمنية)
 
 <br clear="both">

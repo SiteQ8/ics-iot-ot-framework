@@ -82,7 +82,7 @@ The last column names the control that explains the line. Where it is empty ther
 | MON-01 | Every device that can write a log does | | | [ML-01](../controls/monitoring-logging.md#ml-01-what-is-written-down) |
 | MON-02 | The logs come together in one place outside the plant | | | [ML-01](../controls/monitoring-logging.md#ml-01-what-is-written-down) |
 | MON-03 | They are kept for 12 months | | | [ML-01](../controls/monitoring-logging.md#ml-01-what-is-written-down) |
-| MON-04 | A new device, a program download and a failed sign in raise an alarm | | | [ML-02](../controls/monitoring-logging.md#ml-02-the-first-alarms) |
+| MON-04 | A new device, a program download and a failed sign-in raise an alarm | | | [ML-02](../controls/monitoring-logging.md#ml-02-the-first-alarms) |
 | MON-05 | Somebody answers the two highest levels at any hour | | | [ML-04](../controls/monitoring-logging.md#ml-04-who-picks-it-up) |
 | MON-06 | The monitor understands the protocols of the plant | | | [NS-05](../controls/network-security.md#ns-05-the-firewall-understands-the-protocol) |
 | MON-07 | The plan for incidents says who decides to stop the process | | | [ML-04](../controls/monitoring-logging.md#ml-04-who-picks-it-up) |
