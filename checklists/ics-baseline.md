@@ -1,168 +1,133 @@
-# ICS/OT Security Baseline Checklist
+# Baseline checklist
 
-**Document Type:** Audit Checklist  
-**Version:** 1.0  
-**Author:** Ali AlEnezi (@SiteQ8)  
-**Standards:** IEC 62443, NIST SP 800-82, NERC CIP, CIS Controls
+64 lines to go through with the people who run the plant. Fill one copy for each site, or for each zone when they differ.
 
----
+Write yes, partly, no, or does not apply. A yes needs something you have seen: a screen, a file, a rule. A no needs an owner and a date.
 
-## How to Use This Checklist
+The last column names the control that explains the line. Where it is empty there is no control for it here yet. The lines follow IEC 62443, NIST SP 800-82 Rev. 3 and NERC CIP.
 
-- **Rating Scale:** ✅ Compliant | ❌ Non-Compliant | ⚠️ Partial | N/A Not Applicable
-- Complete one checklist per site or per defined OT zone
-- Document evidence for each control
-- Non-compliant findings require a remediation plan with target date
+## Inventory
 
----
+| Line | | Answer | Evidence, owner and date | Control |
+| --- | --- | --- | --- | --- |
+| AST-01 | Every device of the plant is on one list, and the list is less than 30 days old | | |  |
+| AST-02 | For each device the list has its name, address, maker, model, firmware and owner | | |  |
+| AST-03 | Each device is marked by what happens when it fails: critical, high, medium or low | | |  |
+| AST-04 | A device that is not on the list raises an alarm within a day | | | [NS-06](../controls/network-security.md#ns-06-somebody-watches) |
+| AST-05 | There is a way for a device to come into the plant, and a way for it to leave | | |  |
+| AST-06 | Devices that their makers no longer update are marked, with what protects them in its place | | | [DH-05](../controls/device-hardening.md#dh-05-firmware) |
 
-## Section 1: Asset Inventory & Management
+## Network
 
-| ID | Control | Status | Evidence | Notes |
-|----|---------|--------|----------|-------|
-| AST-01 | Complete inventory of all OT/ICS assets exists and is current (< 30 days) | ☐ | | |
-| AST-02 | Asset inventory includes: hostname, IP, MAC, OS, firmware version, owner | ☐ | | |
-| AST-03 | All assets are assigned a criticality classification (Critical/High/Medium/Low) | ☐ | | |
-| AST-04 | Unauthorized devices are detected and alerted on within 24 hours | ☐ | | |
-| AST-05 | Asset lifecycle process exists (procurement through decommission) | ☐ | | |
-| AST-06 | End-of-life systems documented and have compensating controls | ☐ | | |
+| Line | | Answer | Evidence, owner and date | Control |
+| --- | --- | --- | --- | --- |
+| NET-01 | The control network is separate from the office network | | | [NS-01](../controls/network-security.md#ns-01-the-plant-is-split-into-zones) |
+| NET-02 | There is an industrial DMZ between the two | | | [NS-01](../controls/network-security.md#ns-01-the-plant-is-split-into-zones) |
+| NET-03 | A firewall stands at each boundary between zones | | | [NS-01](../controls/network-security.md#ns-01-the-plant-is-split-into-zones) |
+| NET-04 | The firewall allows what is written down and nothing else | | | [NS-02](../controls/network-security.md#ns-02-only-what-is-written-down-may-cross) |
+| NET-05 | Somebody read through all its rules in the last 12 months | | | [NS-02](../controls/network-security.md#ns-02-only-what-is-written-down-may-cross) |
+| NET-06 | Nothing in the control network reaches the internet | | | [NS-02](../controls/network-security.md#ns-02-only-what-is-written-down-may-cross) |
+| NET-07 | Wireless in the plant uses WPA3-Enterprise or as good | | | [NS-04](../controls/network-security.md#ns-04-wireless-is-asked-for-not-found) |
+| NET-08 | Every open port on every device can be explained, and the rest are closed | | | [NS-02](../controls/network-security.md#ns-02-only-what-is-written-down-may-cross) |
+| NET-09 | What normal traffic looks like is written down | | | [ML-03](../controls/monitoring-logging.md#ml-03-what-normal-looks-like) |
+| NET-10 | A monitor that only listens watches the control network | | | [NS-06](../controls/network-security.md#ns-06-somebody-watches) |
 
----
+## Accounts
 
-## Section 2: Network Security
+| Line | | Answer | Evidence, owner and date | Control |
+| --- | --- | --- | --- | --- |
+| ACC-01 | No device still has the password it was shipped with | | | [DH-01](../controls/device-hardening.md#dh-01-controllers) |
+| ACC-02 | Each person has an account of their own | | | [AC-02](../controls/access-control.md#ac-02-an-account-has-a-beginning-and-an-end) |
+| ACC-03 | Each role can do only what it needs | | | [AC-01](../controls/access-control.md#ac-01-each-role-has-only-what-it-needs) |
+| ACC-04 | Nobody works all day from an administrator account | | | [AC-01](../controls/access-control.md#ac-01-each-role-has-only-what-it-needs) |
+| ACC-05 | Every way in from outside asks for a second factor | | | [AC-03](../controls/access-control.md#ac-03-a-second-factor) |
+| ACC-06 | Every administrator account asks for a second factor | | | [AC-03](../controls/access-control.md#ac-03-a-second-factor) |
+| ACC-07 | Somebody read through all accounts in the last three months | | | [AC-02](../controls/access-control.md#ac-02-an-account-has-a-beginning-and-an-end) |
+| ACC-08 | An account that nobody used for 90 days is turned off | | | [AC-02](../controls/access-control.md#ac-02-an-account-has-a-beginning-and-an-end) |
+| ACC-09 | A vendor comes in for a work order, for its hours, and somebody watches | | | [NS-03](../controls/network-security.md#ns-03-one-way-in-from-outside) |
+| ACC-10 | Sessions with administrator rights are recorded | | | [AC-04](../controls/access-control.md#ac-04-powerful-accounts-are-kept-apart) |
+| ACC-11 | Passwords have at least 14 characters, and change when somebody leaves or one gets out | | | [AC-04](../controls/access-control.md#ac-04-powerful-accounts-are-kept-apart) |
+| ACC-12 | There is an emergency account, two people open it together, and it was tried | | | [AC-03](../controls/access-control.md#ac-03-a-second-factor) |
 
-| ID | Control | Status | Evidence | Notes |
-|----|---------|--------|----------|-------|
-| NET-01 | OT network is physically or logically separated from IT/corporate network | ☐ | | |
-| NET-02 | Industrial DMZ exists between OT and IT networks | ☐ | | |
-| NET-03 | Firewalls deployed at all network zone boundaries | ☐ | | |
-| NET-04 | Default-deny firewall policy implemented | ☐ | | |
-| NET-05 | Firewall rule review conducted at least annually | ☐ | | |
-| NET-06 | No direct internet connectivity from OT/control network | ☐ | | |
-| NET-07 | Wireless networks in OT zones use WPA3-Enterprise or equivalent | ☐ | | |
-| NET-08 | All OT network ports documented and unnecessary ports disabled | ☐ | | |
-| NET-09 | Network traffic baseline established and monitored | ☐ | | |
-| NET-10 | Passive network monitoring solution deployed in OT environment | ☐ | | |
+## Devices
 
----
+| Line | | Answer | Evidence, owner and date | Control |
+| --- | --- | --- | --- | --- |
+| DEV-01 | The program of each controller is protected against reading and writing | | | [DH-01](../controls/device-hardening.md#dh-01-controllers) |
+| DEV-02 | The settings of each controller are written down and kept in a safe place | | | [DH-01](../controls/device-hardening.md#dh-01-controllers) |
+| DEV-03 | Operator screens and engineering stations have no email and no browsing | | | [DH-02](../controls/device-hardening.md#dh-02-operator-screens-and-other-windows-machines) |
+| DEV-04 | Only programs that are on a list run on them | | | [DH-02](../controls/device-hardening.md#dh-02-operator-screens-and-other-windows-machines) |
+| DEV-05 | Their USB ports are blocked, or watched | | | [DH-02](../controls/device-hardening.md#dh-02-operator-screens-and-other-windows-machines) |
+| DEV-06 | Services that nobody uses are off on every server and screen | | | [DH-02](../controls/device-hardening.md#dh-02-operator-screens-and-other-windows-machines) |
+| DEV-07 | The local firewall of each Windows machine is on | | | [DH-02](../controls/device-hardening.md#dh-02-operator-screens-and-other-windows-machines) |
+| DEV-08 | Machines that can have protection against malware have it | | | [DH-02](../controls/device-hardening.md#dh-02-operator-screens-and-other-windows-machines) |
+| DEV-09 | An unwatched screen cannot be used by a passer-by, and an alarm still shows | | | [DH-02](../controls/device-hardening.md#dh-02-operator-screens-and-other-windows-machines) |
+| DEV-10 | Every device takes its time from the same clock | | | [ML-01](../controls/monitoring-logging.md#ml-01-what-is-written-down) |
 
-## Section 3: Access Control & Identity
+## Updates
 
-| ID | Control | Status | Evidence | Notes |
-|----|---------|--------|----------|-------|
-| ACC-01 | All default credentials changed on all OT devices | ☐ | | |
-| ACC-02 | Unique accounts for each user (no shared accounts) | ☐ | | |
-| ACC-03 | Role-based access control (RBAC) implemented | ☐ | | |
-| ACC-04 | Least privilege principle enforced | ☐ | | |
-| ACC-05 | MFA required for all remote access | ☐ | | |
-| ACC-06 | MFA required for all privileged/admin accounts | ☐ | | |
-| ACC-07 | Account review conducted quarterly | ☐ | | |
-| ACC-08 | Dormant accounts (90+ days) automatically disabled | ☐ | | |
-| ACC-09 | Vendor/third-party access is time-limited and supervised | ☐ | | |
-| ACC-10 | All privileged sessions recorded (PAM) | ☐ | | |
-| ACC-11 | Password policy enforced: min 14 chars, complexity, 90-day rotation | ☐ | | |
-| ACC-12 | Emergency/break-glass accounts exist with dual-auth procedures | ☐ | | |
+| Line | | Answer | Evidence, owner and date | Control |
+| --- | --- | --- | --- | --- |
+| PAT-01 | There is a written way to update a device, and people follow it | | | [DH-05](../controls/device-hardening.md#dh-05-firmware) |
+| PAT-02 | Somebody reads the advisories of the makers and of CISA | | | [DH-05](../controls/device-hardening.md#dh-05-firmware) |
+| PAT-03 | An update is tried on a spare before it goes into the plant | | | [DH-05](../controls/device-hardening.md#dh-05-firmware) |
+| PAT-04 | Each firmware is current, or somebody accepted the risk in writing | | | [DH-05](../controls/device-hardening.md#dh-05-firmware) |
+| PAT-05 | Known holes are looked for, by listening where asking is not safe | | | [NS-06](../controls/network-security.md#ns-06-somebody-watches) |
+| PAT-06 | What is updated first follows from what would happen to the process | | | [DH-05](../controls/device-hardening.md#dh-05-firmware) |
 
----
+## Logs and alarms
 
-## Section 4: Device Hardening
+| Line | | Answer | Evidence, owner and date | Control |
+| --- | --- | --- | --- | --- |
+| MON-01 | Every device that can write a log does | | | [ML-01](../controls/monitoring-logging.md#ml-01-what-is-written-down) |
+| MON-02 | The logs come together in one place outside the plant | | | [ML-01](../controls/monitoring-logging.md#ml-01-what-is-written-down) |
+| MON-03 | They are kept for 12 months | | | [ML-01](../controls/monitoring-logging.md#ml-01-what-is-written-down) |
+| MON-04 | A new device, a program download and a failed sign in raise an alarm | | | [ML-02](../controls/monitoring-logging.md#ml-02-the-first-alarms) |
+| MON-05 | Somebody answers the two highest levels at any hour | | | [ML-04](../controls/monitoring-logging.md#ml-04-who-picks-it-up) |
+| MON-06 | The monitor understands the protocols of the plant | | | [NS-05](../controls/network-security.md#ns-05-the-firewall-understands-the-protocol) |
+| MON-07 | The plan for incidents says who decides to stop the process | | | [ML-04](../controls/monitoring-logging.md#ml-04-who-picks-it-up) |
 
-| ID | Control | Status | Evidence | Notes |
-|----|---------|--------|----------|-------|
-| DEV-01 | All PLCs/RTUs have logic protection/write protection enabled | ☐ | | |
-| DEV-02 | PLC/RTU configuration baseline documented and stored securely | ☐ | | |
-| DEV-03 | HMI/EWS systems not used for email, internet browsing | ☐ | | |
-| DEV-04 | Application whitelisting deployed on HMIs and EWS | ☐ | | |
-| DEV-05 | USB ports disabled on OT workstations (or strictly controlled) | ☐ | | |
-| DEV-06 | Unnecessary services disabled on all OT servers/workstations | ☐ | | |
-| DEV-07 | Host-based firewalls enabled on Windows OT systems | ☐ | | |
-| DEV-08 | Antivirus/EDR deployed on supported platforms | ☐ | | |
-| DEV-09 | Screen lock configured (max 5 minutes inactivity) | ☐ | | |
-| DEV-10 | NTP synchronization configured and working on all OT systems | ☐ | | |
+## Doors and cabinets
 
----
+| Line | | Answer | Evidence, owner and date | Control |
+| --- | --- | --- | --- | --- |
+| PHY-01 | The control room opens with a badge and a PIN | | | [AC-05](../controls/access-control.md#ac-05-the-door-counts-too) |
+| PHY-02 | The server room needs a second factor | | | [AC-05](../controls/access-control.md#ac-05-the-door-counts-too) |
+| PHY-03 | Cameras watch both, and keep 90 days | | | [AC-05](../controls/access-control.md#ac-05-the-door-counts-too) |
+| PHY-04 | Visitors are never left alone | | | [AC-05](../controls/access-control.md#ac-05-the-door-counts-too) |
+| PHY-05 | What comes in on a stick is scanned before it is used | | | [AC-05](../controls/access-control.md#ac-05-the-door-counts-too) |
+| PHY-06 | Network cables and cabinets are out of reach of a passer-by | | | [AC-05](../controls/access-control.md#ac-05-the-door-counts-too) |
 
-## Section 5: Patch & Vulnerability Management
+## Incidents and recovery
 
-| ID | Control | Status | Evidence | Notes |
-|----|---------|--------|----------|-------|
-| PAT-01 | Patch management process for OT systems documented and followed | ☐ | | |
-| PAT-02 | Vendor security advisories monitored (ICS-CERT, vendor portals) | ☐ | | |
-| PAT-03 | Patches tested in staging environment before production deployment | ☐ | | |
-| PAT-04 | Firmware versions current or EOL risk accepted and documented | ☐ | | |
-| PAT-05 | Vulnerability scanning conducted (passive where active not safe) | ☐ | | |
-| PAT-06 | Risk-based prioritization used for patch deployment | ☐ | | |
+| Line | | Answer | Evidence, owner and date | Control |
+| --- | --- | --- | --- | --- |
+| INC-01 | There is a plan for an incident in the plant, and not only for one in the offices | | |  |
+| INC-02 | It was played through in the last 12 months, with operations at the table | | |  |
+| INC-03 | There is a backup of every program, screen and database | | | [DH-01](../controls/device-hardening.md#dh-01-controllers) |
+| INC-04 | It is kept where an intruder in the plant cannot reach it | | |  |
+| INC-05 | A controller was restored from it in the last 12 months | | |  |
+| INC-06 | The list of whom to call is current: makers, regulator, insurer | | |  |
+| INC-07 | People can reach each other when the network and the phones are down | | |  |
 
----
+## Result
 
-## Section 6: Monitoring & Logging
+| Part | Lines | Yes | Partly | No | Does not apply |
+| --- | --- | --- | --- | --- | --- |
+| Inventory | 6 | | | | |
+| Network | 10 | | | | |
+| Accounts | 12 | | | | |
+| Devices | 10 | | | | |
+| Updates | 6 | | | | |
+| Logs and alarms | 7 | | | | |
+| Doors and cabinets | 6 | | | | |
+| Incidents and recovery | 7 | | | | |
+| All | 64 | | | | |
 
-| ID | Control | Status | Evidence | Notes |
-|----|---------|--------|----------|-------|
-| MON-01 | Security event logging enabled on all OT systems | ☐ | | |
-| MON-02 | Logs centrally collected in SIEM or log management system | ☐ | | |
-| MON-03 | Log retention meets minimum 12-month requirement | ☐ | | |
-| MON-04 | Alerts configured for: new devices, PLC changes, auth failures | ☐ | | |
-| MON-05 | 24/7 monitoring capability for P1/P2 OT security events | ☐ | | |
-| MON-06 | OT-aware monitoring tool deployed (Dragos, Claroty, Nozomi, etc.) | ☐ | | |
-| MON-07 | Incident response plan includes OT-specific procedures | ☐ | | |
+Do not turn this into one percentage. A plant with 60 good answers and a controller on the internet is not a good plant. Start with every no on a line that is about a safety system, then with the ones that let somebody in from outside.
 
----
+Filled in by:
 
-## Section 7: Physical Security
+Read by:
 
-| ID | Control | Status | Evidence | Notes |
-|----|---------|--------|----------|-------|
-| PHY-01 | Control rooms require badge/PIN access | ☐ | | |
-| PHY-02 | Server/network equipment rooms require two-factor access | ☐ | | |
-| PHY-03 | CCTV coverage of control areas, 90-day retention | ☐ | | |
-| PHY-04 | Visitor policy exists with mandatory escort requirement | ☐ | | |
-| PHY-05 | Removable media policy enforced (scan before use) | ☐ | | |
-| PHY-06 | Cable management prevents unauthorized physical tapping | ☐ | | |
-
----
-
-## Section 8: Incident Response & Recovery
-
-| ID | Control | Status | Evidence | Notes |
-|----|---------|--------|----------|-------|
-| INC-01 | OT-specific incident response plan documented and current | ☐ | | |
-| INC-02 | ICS incident response plan tested (tabletop/simulation) annually | ☐ | | |
-| INC-03 | Backups of all PLC logic, HMI configs, SCADA databases | ☐ | | |
-| INC-04 | Backups stored offline or in isolated network | ☐ | | |
-| INC-05 | Backup restoration tested within last 12 months | ☐ | | |
-| INC-06 | Contact list current: ICS-CERT, vendors, regulators, insurance | ☐ | | |
-| INC-07 | Out-of-band communication plan for OT incidents | ☐ | | |
-
----
-
-## Scoring Summary
-
-| Section | Controls | Compliant | Non-Compliant | Partial | N/A |
-|---------|----------|-----------|---------------|---------|-----|
-| Asset Inventory | 6 | | | | |
-| Network Security | 10 | | | | |
-| Access Control | 12 | | | | |
-| Device Hardening | 10 | | | | |
-| Patch Management | 6 | | | | |
-| Monitoring & Logging | 7 | | | | |
-| Physical Security | 6 | | | | |
-| Incident Response | 7 | | | | |
-| **TOTAL** | **64** | | | | |
-
-**Compliance Score:** ___ / 64 = ____%
-
----
-
-## Remediation Tracker
-
-| Finding ID | Control | Risk Level | Remediation Action | Owner | Target Date | Status |
-|------------|---------|------------|-------------------|-------|-------------|--------|
-| | | | | | | |
-
----
-
-*Checklist completed by:* ______________________  
-*Date:* ______________________  
-*Reviewed by:* ______________________  
-*Next review date:* ______________________
+Next time:
