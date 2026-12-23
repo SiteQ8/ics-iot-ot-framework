@@ -29,13 +29,14 @@ What to look for with each maker. The names of the settings change with the mode
 - No email, no browsing, and no way to the internet.
 - The screen goes back to an operator account when an engineer leaves it.
 - A locked screen must not hide an alarm. Where the operator has to see it at once, lock the room and not the screen.
+- Services that nobody uses are off, Telnet and FTP before the others.
 - Autorun is off, and USB storage is blocked.
 - The time comes from the clock of the plant.
 - The local firewall is on.
 
 ```powershell
-# Services that an operator screen seldom needs. Read the list before you run it.
-$services = 'RemoteRegistry', 'SSDPSRV', 'upnphost', 'bthserv', 'DiagTrack', 'XblAuthManager', 'Spooler'
+# Services that an operator screen seldom needs. TlntSvr is Telnet and FTPSVC is FTP. Read the list before you run it.
+$services = 'TlntSvr', 'FTPSVC', 'RemoteRegistry', 'SSDPSRV', 'upnphost', 'bthserv', 'DiagTrack', 'XblAuthManager', 'Spooler'
 foreach ($name in $services) {
     if (Get-Service -Name $name -ErrorAction SilentlyContinue) {
         Stop-Service -Name $name -Force

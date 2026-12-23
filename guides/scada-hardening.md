@@ -35,8 +35,10 @@ Get-LocalUser | Select-Object Name, Enabled, LastLogon, PasswordLastSet
 
 ## 3. Services
 
+`TlntSvr` is Telnet and `FTPSVC` is FTP. Take either of them out of the list if a machine in the plant still depends on it, and write down which.
+
 ```powershell
-$services = 'RemoteRegistry', 'SSDPSRV', 'upnphost', 'SharedAccess', 'MapsBroker', 'lfsvc', 'WSearch'
+$services = 'TlntSvr', 'FTPSVC', 'RemoteRegistry', 'SSDPSRV', 'upnphost', 'SharedAccess', 'MapsBroker', 'lfsvc', 'WSearch'
 foreach ($name in $services) {
     if (Get-Service -Name $name -ErrorAction SilentlyContinue) {
         Stop-Service -Name $name -Force
