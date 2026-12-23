@@ -11,6 +11,8 @@
 - The controls, the checklist and the guide are written again in plain words. The checklist keeps its numbers, and a line points to its control where there is one.
 - Corrected: the levels of the Purdue model, the function codes that write in Modbus, the types that are commands in IEC 60870-5-104, the name of port 4843, the services in the Windows script, the SQL Server commands, and the first alarms, which used commands that Splunk does not have.
 - The README no longer lists documents, technologies and coverage that were not here.
+- The title of the README is the name of this repository. It used to be the name of `ics-iot-ot-hardening`, which is another one.
+- A page of its own at https://github.3li.info/ics-iot-ot-framework/, in Arabic and English: one line of the checklist, from its no to the signature of operations.
 
 ## 1.0.0, March 2026
 
