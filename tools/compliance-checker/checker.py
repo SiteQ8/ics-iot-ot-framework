@@ -9,8 +9,10 @@ Use it only on systems that you own or have written permission to test.
 
 import argparse
 import json
+import shutil
 import socket
 import sys
+import textwrap
 from datetime import datetime
 
 # the line of checklists/ics-baseline.md, what to see, and the ports that must not answer
@@ -52,13 +54,26 @@ def check(host, timeout=2.0):
     return results
 
 
-def show(results):
+def columns(stream):
+    """How wide the terminal is, or nothing when the text goes to a file, where a line stays whole."""
+    return shutil.get_terminal_size().columns if stream.isatty() else None
+
+
+def fold(text, width, indent=0):
+    """The text in lines that end at a word."""
+    return textwrap.wrap(text, max(24, width - indent)) if width and text else [text]
+
+
+def show(results, width=None):
+    margin = 19
     for r in results:
-        print(f"  {r['result']:<8} {r['line']}  {r['text']}")
-        if r["note"]:
-            print(f"  {'':<16} {r['note']}")
+        rows = fold(r["text"], width, margin) + (fold(r["note"], width, margin) if r["note"] else [])
+        print(f"  {r['result']:<8} {r['line']}  {rows[0]}")
+        for row in rows[1:]:
+            print(" " * margin + row)
     yes = sum(r["result"] == "yes" for r in results)
-    print(f"\n{yes} of {len(CHECKS)} are as they should be, seen from here. {len(BY_HAND)} more need somebody to look.")
+    total = f"{yes} of {len(CHECKS)} are as they should be, seen from here. {len(BY_HAND)} more need somebody to look."
+    print("\n" + "\n".join(fold(total, width)))
 
 
 def main(arguments=None):
@@ -74,9 +89,10 @@ def main(arguments=None):
     except OSError:
         parser.error(f"there is no device called {args.target}. It takes one address and not a network.")
 
-    print("Use this only on systems that you own or have written permission to test.\n", file=sys.stderr)
+    print("\n".join(fold("Use this only on systems that you own or have written permission to test.",
+                         columns(sys.stderr))) + "\n", file=sys.stderr)
     results = check(host, args.timeout)
-    show(results)
+    show(results, columns(sys.stdout))
     if args.output:
         with open(args.output, "w", encoding="utf-8") as out:
             json.dump({"target": args.target, "time": datetime.now().isoformat(timespec="seconds"), "results": results},

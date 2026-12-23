@@ -46,6 +46,15 @@ class Checker(unittest.TestCase):
     def test_what_nobody_can_see_from_the_network_is_not_answered(self):
         self.assertEqual(sum(r["result"] == "by hand" for r in self.results().values()), len(checker.BY_HAND))
 
+    def test_a_narrow_terminal_gets_lines_that_end_at_a_word(self):
+        with mock.patch.object(checker, "answers", lambda host, port, timeout: port in (21, 23, 513, 514)):
+            results = checker.check("203.0.113.45")
+        whole, narrow = quiet(checker.show, results), quiet(checker.show, results, 50)
+        self.assertLessEqual(max(map(len, narrow.splitlines())), 50)
+        self.assertEqual(whole.split(), narrow.split())
+        self.assertIn("  no       DEV-06  Telnet is off\n                   Port 23 answers\n", narrow)
+        self.assertEqual(len(whole.splitlines()), 2 + sum(1 + bool(r["note"]) for r in results))
+
     def test_every_line_is_in_the_checklist(self):
         checklist = (ROOT / "checklists/ics-baseline.md").read_text(encoding="utf-8")
         for line, *_ in checker.CHECKS + checker.BY_HAND:
